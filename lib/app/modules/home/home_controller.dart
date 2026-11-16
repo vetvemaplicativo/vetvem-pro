@@ -862,6 +862,8 @@ class HomeController extends GetxController {
       'proposalStatus': (d['proposalStatus'] ?? '').toString(),
       'proposalDeadline': '${d['proposalDeadline'] ?? ''}',
       'petsJson': jsonEncode(petsList),
+      // Quem faz cada serviço (só quando algum serviço vale para menos animais que o pedido todo).
+      'serviceAnimalsJson': jsonEncode((d['serviceAnimals'] as List?)?.whereType<Map>().toList() ?? const <Map>[]),
       'petBreed': d['petBreed'] ?? '',
       'petSpecies': d['petSpecies'] ?? 'dog',
       'petSex': d['petSex'] ?? '',

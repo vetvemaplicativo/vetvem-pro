@@ -1239,6 +1239,14 @@ class _MultiPets extends StatelessWidget {
     } catch (_) {}
     String species(dynamic s) =>
         s == 'cat' ? 'Gato' : s == 'dog' ? 'Cão' : 'Outro';
+    // Quem faz cada serviço (ex.: Antirrábica: Mimi · V4: Tom).
+    List<Map<String, dynamic>> perService = const [];
+    try {
+      perService = (jsonDecode(appt['serviceAnimalsJson'] ?? '[]') as List)
+          .whereType<Map>()
+          .map((m) => m.cast<String, dynamic>())
+          .toList();
+    } catch (_) {}
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1266,6 +1274,20 @@ class _MultiPets extends StatelessWidget {
         if (pets.length < count)
           Text('+ ${count - pets.length} sem cadastro (só quantidade)',
               style: const TextStyle(fontSize: 12, color: AppColors.textMedium)),
+        if (perService.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          const Text('Quem faz cada serviço',
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.textDark)),
+          const SizedBox(height: 4),
+          for (final sv in perService)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 3),
+              child: Text(
+                '• ${sv['name'] ?? ''}: ${((sv['pets'] as List?) ?? const []).map((x) => x.toString()).join(', ')}',
+                style: const TextStyle(fontSize: 12, color: AppColors.textMedium),
+              ),
+            ),
+        ],
       ],
     );
   }
