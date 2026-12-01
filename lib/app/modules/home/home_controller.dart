@@ -297,9 +297,9 @@ class HomeController extends GetxController {
     final picker = ImagePicker();
     final picked = await picker.pickImage(
       source: ImageSource.gallery,
-      maxWidth: 256,
-      maxHeight: 256,
-      imageQuality: 75,
+      maxWidth: 640,
+      maxHeight: 640,
+      imageQuality: 82,
     );
     if (picked == null) return;
 
