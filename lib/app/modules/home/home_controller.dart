@@ -189,6 +189,36 @@ class HomeController extends GetxController {
     return changed;
   }
 
+  /// Estado atual do deslocamento nos serviços: true = todos cobram,
+  /// false = nenhum cobra, null = misto (ou sem serviços).
+  bool? travelInAllServices() {
+    if (services.isEmpty) return null;
+    bool on(Map<String, String> s) =>
+        (s['travelFee'] ?? '').isNotEmpty || s['travelByKm'] == '1';
+    if (services.every(on)) return true;
+    if (services.every((s) => !on(s))) return false;
+    return null;
+  }
+
+  /// Valor fixo comum a todos os serviços (ou '' se diferem/ausente).
+  String commonFixedTravelFee() {
+    final fees = services.map((s) => s['travelFee'] ?? '').toSet();
+    return fees.length == 1 ? fees.first : '';
+  }
+
+  /// Liga ou desliga o deslocamento em TODOS os serviços de uma vez.
+  /// [model] 'per_km' marca travelByKm; 'fixed' grava [fixedFee] em cada um.
+  Future<void> applyTravelToAllServices(bool on, String model,
+      {String fixedFee = ''}) async {
+    for (var i = 0; i < services.length; i++) {
+      final s = Map<String, String>.from(services[i]);
+      s['travelByKm'] = on && model == 'per_km' ? '1' : '';
+      s['travelFee'] = on && model == 'fixed' ? fixedFee : '';
+      services[i] = s;
+    }
+    if (services.isNotEmpty) await _saveServices();
+  }
+
   Future<void> reloadTravel() async {
     final uid = _auth.currentUser?.uid;
     if (uid == null) return;

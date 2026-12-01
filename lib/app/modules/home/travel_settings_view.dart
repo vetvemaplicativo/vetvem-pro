@@ -59,6 +59,9 @@ class _TravelSettingsViewState extends State<TravelSettingsView> {
   String _savedCep = '';
   String _savedLabel = '';
   String? _cepError;
+  // Cobrar em todos os serviços: true/false; null = cada serviço decide
+  bool? _allServices;
+  final _feeAllCtrl = TextEditingController();
   double _maxPerKm = _defaultMaxPerKm;
   double _maxTotal = _defaultMaxTotal;
 
@@ -75,6 +78,7 @@ class _TravelSettingsViewState extends State<TravelSettingsView> {
     _cepCtrl.dispose();
     _perKmCtrl.dispose();
     _maxKmCtrl.dispose();
+    _feeAllCtrl.dispose();
     super.dispose();
   }
 
@@ -98,6 +102,9 @@ class _TravelSettingsViewState extends State<TravelSettingsView> {
     try {
       final d = (await _db.collection('users').doc(uid).get()).data() ?? {};
       _model = d['travelModel'] == 'per_km' ? 'per_km' : 'fixed';
+      final hc = Get.find<HomeController>();
+      _allServices = hc.travelInAllServices();
+      _feeAllCtrl.text = hc.commonFixedTravelFee();
       _roundTrip = d['travelRoundTrip'] != false;
       final pk = (d['travelPerKm'] as num?)?.toDouble() ??
           double.tryParse('${d['travelPerKm'] ?? ''}'.replaceAll(',', '.'));
@@ -178,12 +185,28 @@ class _TravelSettingsViewState extends State<TravelSettingsView> {
     if (uid == null || _saving) return;
     FocusScope.of(context).unfocus();
 
+    String feeAll = '';
+    if (_allServices == true && _model == 'fixed') {
+      final v = _num(_feeAllCtrl.text);
+      if (v == null || v <= 0) {
+        _warn('Valor da taxa', 'Informe o valor da taxa fixa cobrada em todos os serviços.');
+        return;
+      }
+      feeAll = _money(v);
+    }
+    Future<void> applyAll() async {
+      if (_allServices == null) return;
+      await Get.find<HomeController>()
+          .applyTravelToAllServices(_allServices!, _model, fixedFee: feeAll);
+    }
+
     if (_model == 'fixed') {
       setState(() => _saving = true);
       try {
         await _db.collection('users').doc(uid).update({'travelModel': 'fixed'});
         final n = await Get.find<HomeController>().convertServicesForTravelModel('fixed');
-        if (n > 0) {
+        await applyAll();
+        if (n > 0 && _allServices == null) {
           Get.find<HomeController>().snack(
             title: 'Informe o valor da taxa fixa',
             message: 'Em $n serviço(s) o deslocamento foi desligado. Ative de novo e informe o valor.',
@@ -237,6 +260,7 @@ class _TravelSettingsViewState extends State<TravelSettingsView> {
       });
       _savedOriginCepInDb = cepDigits;
       await Get.find<HomeController>().convertServicesForTravelModel('per_km');
+      await applyAll();
       await _afterSave();
       final status = cepChanged ? await _waitGeoStatus(uid) : 'ok';
       if (!mounted) return;
@@ -509,8 +533,8 @@ class _TravelSettingsViewState extends State<TravelSettingsView> {
                         SizedBox(width: 10),
                         Expanded(
                           child: Text(
-                            'Aqui você escolhe o seu jeito de cobrar. Depois, em cada serviço, '
-                            'você decide se cobra deslocamento ou não.',
+                            'Aqui você escolhe o seu jeito de cobrar e se ele vale para todos os '
+                            'serviços. Você ainda pode ajustar cada serviço depois.',
                             style: TextStyle(
                                 fontSize: 13, height: 1.45, color: AppColors.textDark),
                           ),
@@ -518,6 +542,32 @@ class _TravelSettingsViewState extends State<TravelSettingsView> {
                       ],
                     ),
                   ),
+                  _label('Cobrar taxa de deslocamento em todos os serviços?'),
+                  Row(children: [
+                    _chip('Sim', _allServices == true,
+                        () => setState(() => _allServices = true)),
+                    const SizedBox(width: 10),
+                    _chip('Não', _allServices == false,
+                        () => setState(() => _allServices = false)),
+                  ]),
+                  _note(_allServices == null
+                      ? 'Hoje cada serviço tem a sua escolha. Toque em Sim ou Não para aplicar a todos de uma vez.'
+                      : _allServices!
+                          ? 'Ao salvar, todos os seus serviços passam a cobrar deslocamento.'
+                          : 'Ao salvar, nenhum serviço cobra deslocamento.'),
+                  if (_allServices == true && _model == 'fixed') ...[
+                    _label('Valor da taxa fixa (R\$)'),
+                    TextField(
+                      controller: _feeAllCtrl,
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      decoration: const InputDecoration(
+                        hintText: '30,00',
+                        prefixIcon:
+                            Icon(Icons.attach_money, size: 20, color: AppColors.textLight),
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 18),
                   _modeCard('fixed', 'Taxa fixa',
                       'Um valor fixo por visita, definido em cada serviço.', Icons.sell_outlined),
                   const SizedBox(height: 10),
@@ -566,8 +616,9 @@ class _TravelSettingsViewState extends State<TravelSettingsView> {
                         'longe que isso não chegam até você.'),
                     _example(),
                   ] else
-                    _note('Com taxa fixa, o valor continua sendo definido dentro de cada serviço '
-                        '(“Cobrar taxa de deslocamento”).'),
+                    if (_allServices != true)
+                      _note('Com taxa fixa, o valor continua sendo definido dentro de cada serviço '
+                          '(“Cobrar taxa de deslocamento”).'),
                 ],
               ),
             ),
