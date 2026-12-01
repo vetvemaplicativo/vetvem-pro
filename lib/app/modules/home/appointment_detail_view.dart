@@ -195,6 +195,7 @@ class _AppointmentDetailViewState extends State<AppointmentDetailView> {
         children: [
           // Header
           Container(
+            width: double.infinity,
             color: Vv2.brand,
             child: SafeArea(
               bottom: false,
