@@ -6,7 +6,7 @@ const _kBorder = Color(0xFF1558B0);
 
 /// Botão em pílula: variantes degradê (principal), branco com contorno
 /// (Google) e preto (Apple). Mantém a largura no estado de carregamento.
-enum VvPillKind { primary, outlined, black, danger }
+enum VvPillKind { primary, outlined, black, danger, dangerOutlined }
 
 class VvPillButton extends StatelessWidget {
   final String label;
@@ -28,7 +28,11 @@ class VvPillButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = kind == VvPillKind.outlined ? Vv2.primary : Colors.white;
+    final fg = kind == VvPillKind.outlined
+        ? Vv2.primary
+        : kind == VvPillKind.dangerOutlined
+            ? const Color(0xFF9B2424)
+            : Colors.white;
     final disabled = onTap == null;
     return Semantics(
       button: true,
@@ -46,7 +50,7 @@ class VvPillButton extends StatelessWidget {
                 : const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
             decoration: BoxDecoration(
               gradient: kind == VvPillKind.primary ? Vv2.ctaGradient : null,
-              color: kind == VvPillKind.outlined
+              color: kind == VvPillKind.outlined || kind == VvPillKind.dangerOutlined
                   ? Colors.white
                   : kind == VvPillKind.black
                       ? const Color(0xFF1A1A1A)
@@ -55,7 +59,9 @@ class VvPillButton extends StatelessWidget {
                           : null,
               border: kind == VvPillKind.outlined
                   ? Border.all(color: _kBorder)
-                  : null,
+                  : kind == VvPillKind.dangerOutlined
+                      ? Border.all(color: const Color(0xFF9B2424))
+                      : null,
               borderRadius: BorderRadius.circular(Vv2.rPill),
             ),
             child: loading

@@ -6,165 +6,17 @@ class _InicioTab extends GetView<HomeController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Vv2.canvas,
       body: CustomScrollView(
         slivers: [
-          SliverAppBar(
-            expandedHeight: 180,
-            // Não fixar: ao encolher até a altura da barra o conteúdo do
-            // cabeçalho (foto, nome, selo) ficava cortado ao meio.
-            pinned: false,
-            backgroundColor: AppColors.primary,
-            flexibleSpace: FlexibleSpaceBar(
-              background: Container(
-                color: AppColors.primary,
-                padding: const EdgeInsets.fromLTRB(24, 60, 24, 16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    Row(
-                      children: [
-                        Obx(() {
-                          final photoUrl = controller.professionalPhotoUrl.value;
-                          if (photoUrl.isNotEmpty) {
-                            return CircleAvatar(
-                              radius: 30,
-                              backgroundImage: photoUrl.startsWith('data:image')
-                                  ? MemoryImage(base64Decode(photoUrl.split(',').last))
-                                  : NetworkImage(photoUrl) as ImageProvider,
-                            );
-                          }
-                          return Container(
-                            width: 60,
-                            height: 60,
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.2),
-                              shape: BoxShape.circle,
-                            ),
-                            child: const Icon(Icons.person_rounded,
-                                color: Colors.white, size: 32),
-                          );
-                        }),
-                        const SizedBox(width: 14),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text('Bom dia,',
-                                  style: TextStyle(
-                                      color: Colors.white70,
-                                      fontSize: 15,
-                                      fontFamily: 'Poppins')),
-                              Obx(() => Text(
-                                  controller.professionalName.value.isNotEmpty
-                                      ? controller.professionalName.value.split(' ').first
-                                      : (FirebaseAuth.instance.currentUser?.displayName?.split(' ').first ?? 'Profissional'),
-                                  style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 20,
-                                      fontWeight: FontWeight.bold,
-                                      fontFamily: 'Poppins'))),
-                              const SizedBox(height: 6),
-                              Obx(() => _AccountStatusBadge(
-                                  status: controller.accountStatus.value)),
-                            ],
-                          ),
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.notifications_outlined,
-                              color: Colors.white),
-                          onPressed: () =>
-                              _showNotifications(context),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
+          SliverToBoxAdapter(child: _header(context)),
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.all(Vv2.gutter),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Obx(() {
-                    final c = Get.find<HomeController>();
-                    final available = c.isAvailable.value;
-                    return Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: available
-                              ? const Color(0xFF22C55E).withValues(alpha: 0.3)
-                              : const Color(0xFFE5E7EB),
-                        ),
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            available ? Icons.check_circle_rounded : Icons.pause_circle_rounded,
-                            color: available ? const Color(0xFF22C55E) : AppColors.textMedium,
-                            size: 22,
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  available ? 'Recebendo novos pedidos' : 'Pausado — não recebe pedidos',
-                                  style: TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w600,
-                                      color: available ? AppColors.textDark : AppColors.textMedium,
-                                      fontFamily: 'Poppins'),
-                                ),
-                                if (!available)
-                                  const Text(
-                                    'Você não aparece para novos agendamentos',
-                                    style: TextStyle(fontSize: 11, color: AppColors.textLight, fontFamily: 'Poppins'),
-                                  ),
-                              ],
-                            ),
-                          ),
-                          Switch(
-                            value: available,
-                            activeThumbColor: const Color(0xFF22C55E),
-                            onChanged: (_) => c.toggleAvailability(),
-                          ),
-                        ],
-                      ),
-                    );
-                  }),
-                  const SizedBox(height: 16),
-                  Row(
-                    children: [
-                      Expanded(
-                          child: Obx(() => _SummaryCard(
-                                icon: Icons.attach_money_rounded,
-                                color: const Color(0xFF22C55E),
-                                label: 'Últimos 7 dias',
-                                value:
-                                    'R\$ ${controller.weekEarnings.value.toStringAsFixed(0)}',
-                              ))),
-                      const SizedBox(width: 12),
-                      Expanded(
-                          child: Obx(() => _SummaryCard(
-                                icon: Icons.star_rounded,
-                                color: const Color(0xFFF59E0B),
-                                label: 'Avaliação',
-                                value:
-                                    '${controller.rating.value.toStringAsFixed(1)} (${controller.totalReviews.value})',
-                              ))),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  const CalcEntryCard(),
+                  _availability(),
                   // Banner de status da conta
                   Obx(() {
                     final status = controller.accountStatus.value;
@@ -173,21 +25,26 @@ class _InicioTab extends GetView<HomeController> {
                     if (status == 'approved' || status == 'active') {
                       return const SizedBox();
                     }
-                    return _StatusBanner(
-                      status: status,
-                      missingDocs: controller.docsLoaded.value && controller.missingDocs,
-                      docs: Map<String, String>.from(controller.docStatuses),
-                      rejectionReason: controller.rejectionReason.value,
-                      onSendDocs: controller.openDocuments,
+                    return Padding(
+                      padding: const EdgeInsets.only(top: 12),
+                      child: _StatusBanner(
+                        status: status,
+                        missingDocs: controller.docsLoaded.value && controller.missingDocs,
+                        docs: Map<String, String>.from(controller.docStatuses),
+                        rejectionReason: controller.rejectionReason.value,
+                        onSendDocs: controller.openDocuments,
+                      ),
                     );
                   }),
-                  const SizedBox(height: 24),
-                  const Text('Próximos atendimentos',
-                      style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.textDark)),
+                  const SizedBox(height: 20),
+                  Semantics(
+                    header: true,
+                    child: Text('Próximos atendimentos',
+                        style: Vv2.t(22, 28, 700)),
+                  ),
                   const SizedBox(height: 12),
+                  // Em destaque o primeiro atendimento; resumo e Calc vêm
+                  // logo depois; a fila continua abaixo, na mesma ordem.
                   Obx(() {
                     if (controller.isLoadingData.value) {
                       return Column(
@@ -197,18 +54,50 @@ class _InicioTab extends GetView<HomeController> {
                         )),
                       );
                     }
-                    if (controller.upcomingAppointments.isEmpty) {
-                      return const _EmptyDay();
+                    final list = controller.upcomingAppointments;
+                    if (list.isEmpty) return const _EmptyDay();
+                    return _AppointmentCard(index: 0, appt: list.first);
+                  }),
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      Expanded(
+                          child: Obx(() => _SummaryCard(
+                                label: 'Últimos 7 dias',
+                                value:
+                                    'R\$ ${controller.weekEarnings.value.toStringAsFixed(0)}',
+                              ))),
+                      const SizedBox(width: 12),
+                      Expanded(
+                          child: Obx(() => _SummaryCard(
+                                label: 'Avaliação',
+                                value:
+                                    '${controller.rating.value.toStringAsFixed(1)} (${controller.totalReviews.value})',
+                              ))),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  const CalcEntryCard(),
+                  Obx(() {
+                    final list = controller.upcomingAppointments;
+                    if (controller.isLoadingData.value || list.length < 2) {
+                      return const SizedBox();
                     }
                     return Column(
-                      children: controller.upcomingAppointments
-                          .asMap()
-                          .entries
-                          .map((e) => _AppointmentCard(
-                              index: e.key, appt: e.value))
-                          .toList(),
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const SizedBox(height: 20),
+                        Text('Demais atendimentos', style: Vv2.t(18, 24, 700)),
+                        const SizedBox(height: 12),
+                        ...list
+                            .asMap()
+                            .entries
+                            .skip(1)
+                            .map((e) => _AppointmentCard(index: e.key, appt: e.value)),
+                      ],
                     );
                   }),
+                  const SizedBox(height: 16),
                 ],
               ),
             ),
@@ -216,6 +105,123 @@ class _InicioTab extends GetView<HomeController> {
         ],
       ),
     );
+  }
+
+  Widget _header(BuildContext context) {
+    return Container(
+      color: Vv2.brand,
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(Vv2.gutter, 16, Vv2.gutter, 20),
+          child: Row(
+            children: [
+              Obx(() {
+                final photoUrl = controller.professionalPhotoUrl.value;
+                ImageProvider? img;
+                if (photoUrl.isNotEmpty) {
+                  try {
+                    img = photoUrl.startsWith('data:image')
+                        ? MemoryImage(base64Decode(photoUrl.split(',').last))
+                        : NetworkImage(photoUrl) as ImageProvider;
+                  } catch (_) {
+                    img = null;
+                  }
+                }
+                return Container(
+                  width: 56,
+                  height: 56,
+                  decoration: const BoxDecoration(
+                      color: Vv2.primaryContainer, shape: BoxShape.circle),
+                  clipBehavior: Clip.antiAlias,
+                  child: img != null
+                      ? Image(image: img, fit: BoxFit.cover)
+                      : const Center(
+                          child: VvIcon(VvFn.userFallback,
+                              size: 30, color: Vv2.onPrimaryContainer)),
+                );
+              }),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Bom dia,',
+                        style: Vv2.t(14, 20, 500, color: Colors.white)),
+                    // Nome salvo inteiro (pode ser "Dra. Helena", razão social etc.)
+                    Obx(() => Text(
+                        controller.professionalName.value.isNotEmpty
+                            ? controller.professionalName.value
+                            : (FirebaseAuth.instance.currentUser?.displayName ?? 'Profissional'),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: Vv2.t(22, 28, 700, color: Colors.white))),
+                    const SizedBox(height: 6),
+                    Obx(() => _AccountStatusBadge(
+                        status: controller.accountStatus.value)),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Material(
+                color: Vv2.surface,
+                shape: const CircleBorder(),
+                child: IconButton(
+                  tooltip: 'Notificações',
+                  constraints: const BoxConstraints(minWidth: 52, minHeight: 52),
+                  icon: const VvIcon(VvFn.notifications,
+                      size: 26, color: Vv2.onPrimaryContainer),
+                  onPressed: () => _showNotifications(context),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _availability() {
+    return Obx(() {
+      final c = Get.find<HomeController>();
+      final available = c.isAvailable.value;
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        decoration: BoxDecoration(
+          color: Vv2.surface,
+          borderRadius: BorderRadius.circular(Vv2.rCard),
+          border: Border.all(color: Vv2.divider),
+        ),
+        child: Row(
+          children: [
+            VvIcon(available ? VvFn.success : VvFn.collapse,
+                color: available ? Vv2.successFg : Vv2.textSecondary, size: 24),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    available ? 'Recebendo novos pedidos' : 'Pausado — não recebe pedidos',
+                    style: Vv2.t(16, 22, 600,
+                        color: available ? Vv2.text : Vv2.textSecondary),
+                  ),
+                  if (!available)
+                    Text('Você não aparece para novos agendamentos',
+                        style: Vv2.bodySmall),
+                ],
+              ),
+            ),
+            Switch(
+              value: available,
+              activeThumbColor: Colors.white,
+              activeTrackColor: Vv2.successFg,
+              onChanged: (_) => c.toggleAvailability(),
+            ),
+          ],
+        ),
+      );
+    });
   }
 
   void _showNotifications(BuildContext context) {
@@ -232,51 +238,24 @@ class _InicioTab extends GetView<HomeController> {
 }
 
 class _SummaryCard extends StatelessWidget {
-  final IconData icon;
-  final Color color;
   final String label, value;
-  const _SummaryCard(
-      {required this.icon,
-      required this.color,
-      required this.label,
-      required this.value});
+  const _SummaryCard({required this.label, required this.value});
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        boxShadow: [
-          BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 8,
-              offset: const Offset(0, 2))
-        ],
+        color: Vv2.surface,
+        borderRadius: BorderRadius.circular(Vv2.rCard),
+        border: Border.all(color: Vv2.divider),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 34,
-            height: 34,
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Icon(icon, color: color, size: 18),
-          ),
-          const SizedBox(height: 10),
-          Text(label,
-              style: const TextStyle(
-                  fontSize: 11, color: AppColors.textMedium)),
-          const SizedBox(height: 2),
-          Text(value,
-              style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textDark)),
+          Text(label, style: Vv2.bodyMedium),
+          const SizedBox(height: 4),
+          Text(value, style: Vv2.t(20, 26, 700)),
         ],
       ),
     );
@@ -299,112 +278,82 @@ class _AppointmentCard extends GetView<HomeController> {
   Widget build(BuildContext context) {
     final isPending = appt['status'] == 'pending' || appt['status'] == 'pending_confirmation';
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: () => Get.toNamed(Routes.appointmentDetail, arguments: appt),
       child: Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: isPending
-              ? const Color(0xFFF59E0B).withValues(alpha: 0.4)
-              : const Color(0xFFE5E7EB),
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: Vv2.surface,
+          borderRadius: BorderRadius.circular(Vv2.rCard),
+          border: Border.all(color: Vv2.divider),
         ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-      Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
-            decoration: BoxDecoration(
-              color: AppColors.primary.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if ((appt['date'] ?? '').isNotEmpty)
-                  Text(
-                    _shortDate(appt['date']!),
-                    style: const TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.primary,
-                        fontFamily: 'Poppins'),
-                  ),
-                Text(appt['time']!,
-                    style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.primary,
-                        fontFamily: 'Poppins')),
-              ],
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Text(
-                      appt['petSpecies'] == 'cat' ? '🐱' : appt['petSpecies'] == 'dog' ? '🐶' : '🐾',
-                      style: const TextStyle(fontSize: 16),
-                    ),
-                    const SizedBox(width: 4),
-                    Text(appt['pet']!,
-                        style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 14,
-                            color: AppColors.textDark)),
-                    const SizedBox(width: 6),
-                    if (isPending)
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFFEF3C7),
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        child: const Text('Pendente',
-                            style: TextStyle(
-                                fontSize: 10,
-                                color: Color(0xFFD97706),
-                                fontWeight: FontWeight.w600)),
-                      ),
-                  ],
+                Container(
+                  padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+                  decoration: BoxDecoration(
+                    color: Vv2.primaryContainer,
+                    borderRadius: BorderRadius.circular(Vv2.rControl),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if ((appt['date'] ?? '').isNotEmpty)
+                        Text(_shortDate(appt['date']!),
+                            style: Vv2.t(12, 16, 700, color: Vv2.onPrimaryContainer)),
+                      Text(appt['time']!,
+                          style: Vv2.t(16, 22, 700, color: Vv2.onPrimaryContainer)),
+                    ],
+                  ),
                 ),
-                Text(appt['owner']!,
-                    style: const TextStyle(
-                        fontSize: 12, color: AppColors.textMedium)),
-                Text(appt['service']!,
-                    style: const TextStyle(
-                        fontSize: 12,
-                        color: AppColors.primary,
-                        fontWeight: FontWeight.w600)),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          const VvIcon(VvFn.petFallback, size: 20, color: Vv2.primary),
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: Text(appt['pet']!, style: Vv2.t(18, 24, 700)),
+                          ),
+                        ],
+                      ),
+                      Text(appt['owner']!, style: Vv2.bodyMedium),
+                      Text(appt['service']!,
+                          style: Vv2.t(14, 20, 700, color: Vv2.primary)),
+                    ],
+                  ),
+                ),
+                if (!isPending)
+                  const VvIcon(VvFn.forward, color: Vv2.textSecondary, size: 20),
               ],
             ),
-          ),
-          if (!isPending)
-            const Icon(Icons.chevron_right_rounded,
-                color: AppColors.textLight, size: 20),
-        ],
-      ),
-      if (isPending) ...[
-        const SizedBox(height: 14),
-        PendingActions(
-          appt: appt,
-          onAccept: () => controller.confirmAppointment(appt['id']!),
-          onReject: () => _confirmReject(context, appt['id']!, appt['canRelocate'] == '1'),
-          onSuggest: () => showSuggestTimes(context, appt),
+            if (isPending) ...[
+              if (appt['proposalStatus'] != 'awaiting_tutor' && !pendingExpired(appt)) ...[
+                const SizedBox(height: 10),
+                const Align(
+                  alignment: Alignment.centerLeft,
+                  child: VvStatusChip('Aguardando confirmação',
+                      kind: VvStatusKind.warning),
+                ),
+              ],
+              const SizedBox(height: 10),
+              PendingActions(
+                appt: appt,
+                onAccept: () => controller.confirmAppointment(appt['id']!),
+                onReject: () => _confirmReject(context, appt['id']!, appt['canRelocate'] == '1'),
+                onSuggest: () => showSuggestTimes(context, appt),
+              ),
+            ],
+          ],
         ),
-      ],
-        ],
-      ),
       ),
     );
   }

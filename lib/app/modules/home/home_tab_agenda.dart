@@ -7,25 +7,17 @@ class _AgendaTab extends StatefulWidget {
   State<_AgendaTab> createState() => _AgendaTabState();
 }
 
-class _AgendaTabState extends State<_AgendaTab>
-    with SingleTickerProviderStateMixin {
-  late TabController _tabController;
+class _AgendaTabState extends State<_AgendaTab> {
   late DateTime _focusedMonth;
   DateTime? _selectedDay;
+  int _segment = 0; // 0 = Agenda, 1 = Histórico
 
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 2, vsync: this);
     final now = DateTime.now();
     _focusedMonth = DateTime(now.year, now.month);
     _selectedDay = DateTime(now.year, now.month, now.day);
-  }
-
-  @override
-  void dispose() {
-    _tabController.dispose();
-    super.dispose();
   }
 
   String _formatDate(DateTime d) =>
@@ -42,9 +34,12 @@ class _AgendaTabState extends State<_AgendaTab>
   List<DateTime?> _buildCalendarDays() {
     final first = DateTime(_focusedMonth.year, _focusedMonth.month, 1);
     final startOffset = first.weekday % 7;
-    final daysInMonth = DateUtils.getDaysInMonth(_focusedMonth.year, _focusedMonth.month);
+    final daysInMonth =
+        DateUtils.getDaysInMonth(_focusedMonth.year, _focusedMonth.month);
     final cells = <DateTime?>[];
-    for (int i = 0; i < startOffset; i++) cells.add(null);
+    for (int i = 0; i < startOffset; i++) {
+      cells.add(null);
+    }
     for (int d = 1; d <= daysInMonth; d++) {
       cells.add(DateTime(_focusedMonth.year, _focusedMonth.month, d));
     }
@@ -56,43 +51,75 @@ class _AgendaTabState extends State<_AgendaTab>
     final ctrl = Get.find<HomeController>();
 
     return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.primary,
-        elevation: 0,
-        title: const Text('Agenda',
-            style: TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
-                fontFamily: 'Poppins')),
-        centerTitle: false,
-        bottom: TabBar(
-          controller: _tabController,
-          indicatorColor: Colors.white,
-          indicatorWeight: 3,
-          labelColor: Colors.white,
-          unselectedLabelColor: Colors.white60,
-          labelStyle: const TextStyle(
-              fontWeight: FontWeight.w600,
-              fontSize: 14,
-              fontFamily: 'Poppins'),
-          unselectedLabelStyle: const TextStyle(
-              fontWeight: FontWeight.w400,
-              fontSize: 14,
-              fontFamily: 'Poppins'),
-          tabs: const [
-            Tab(text: 'Agenda'),
-            Tab(text: 'Histórico'),
-          ],
-        ),
-      ),
-      body: TabBarView(
-        controller: _tabController,
+      backgroundColor: Vv2.canvas,
+      body: Column(
         children: [
-          _buildAgendaContent(ctrl),
-          _buildHistoricoContent(ctrl),
+          Container(
+            color: Vv2.brand,
+            child: SafeArea(
+              bottom: false,
+              child: Padding(
+                padding:
+                    const EdgeInsets.fromLTRB(Vv2.gutter, 16, Vv2.gutter, 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Semantics(
+                      header: true,
+                      child: Text('Agenda',
+                          style: Vv2.t(24, 32, 700, color: Vv2.onBrand)),
+                    ),
+                    const SizedBox(height: 12),
+                    _segmented(),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Expanded(
+            child: _segment == 0
+                ? _buildAgendaContent(ctrl)
+                : _HistoricoContent(ctrl: ctrl),
+          ),
         ],
       ),
+    );
+  }
+
+  Widget _segmented() {
+    Widget item(String label, int i) {
+      final sel = _segment == i;
+      return Expanded(
+        child: Semantics(
+          button: true,
+          selected: sel,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => setState(() => _segment = i),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 150),
+              constraints: const BoxConstraints(minHeight: 44),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: sel ? Vv2.surface : Colors.transparent,
+                borderRadius: BorderRadius.circular(Vv2.rPill),
+              ),
+              child: Text(label,
+                  style: Vv2.t(14, 20, 600,
+                      color: sel ? Vv2.primary : Vv2.onBrand)),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.18),
+        borderRadius: BorderRadius.circular(Vv2.rPill),
+      ),
+      child: Row(children: [item('Agenda', 0), item('Histórico', 1)]),
     );
   }
 
@@ -100,35 +127,38 @@ class _AgendaTabState extends State<_AgendaTab>
 
   Widget _buildAgendaContent(HomeController ctrl) {
     final cells = _buildCalendarDays();
-    return Column(
+    final now = DateTime.now();
+    return ListView(
+      padding: const EdgeInsets.all(Vv2.gutter),
       children: [
-        // ── Calendário ─────────────────────────────────────────────
         Container(
-          color: AppColors.primary,
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          padding: const EdgeInsets.fromLTRB(8, 8, 8, 12),
+          decoration: BoxDecoration(
+            color: Vv2.surface,
+            borderRadius: BorderRadius.circular(Vv2.rCard),
+            boxShadow: Vv2.cardShadow,
+          ),
           child: Column(
             children: [
-              // Navegação de mês
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   IconButton(
-                    icon: const Icon(Icons.chevron_left, color: Colors.white),
+                    tooltip: 'Mês anterior',
+                    constraints: const BoxConstraints(
+                        minWidth: Vv2.tapMin, minHeight: Vv2.tapMin),
+                    icon: const VvIcon(VvFn.back, size: 20, color: Vv2.text),
                     onPressed: () => setState(() {
                       _focusedMonth = DateTime(
                           _focusedMonth.year, _focusedMonth.month - 1);
                     }),
                   ),
-                  Text(
-                    _monthLabel(_focusedMonth),
-                    style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 15,
-                        fontFamily: 'Poppins'),
-                  ),
+                  Text(_monthLabel(_focusedMonth), style: Vv2.t(16, 24, 700)),
                   IconButton(
-                    icon: const Icon(Icons.chevron_right, color: Colors.white),
+                    tooltip: 'Próximo mês',
+                    constraints: const BoxConstraints(
+                        minWidth: Vv2.tapMin, minHeight: Vv2.tapMin),
+                    icon: const VvIcon(VvFn.forward, size: 20, color: Vv2.text),
                     onPressed: () => setState(() {
                       _focusedMonth = DateTime(
                           _focusedMonth.year, _focusedMonth.month + 1);
@@ -136,28 +166,23 @@ class _AgendaTabState extends State<_AgendaTab>
                   ),
                 ],
               ),
-              // Cabeçalho dias da semana
               Row(
                 children: ['D', 'S', 'T', 'Q', 'Q', 'S', 'S']
                     .map((d) => Expanded(
                           child: Center(
                             child: Text(d,
-                                style: const TextStyle(
-                                    color: Colors.white70,
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w600,
-                                    fontFamily: 'Poppins')),
+                                style: Vv2.t(12, 16, 600,
+                                    color: Vv2.textSecondary)),
                           ),
                         ))
                     .toList(),
               ),
               const SizedBox(height: 6),
-              // Grid de dias
               GridView.builder(
                 physics: const NeverScrollableScrollPhysics(),
                 shrinkWrap: true,
-                gridDelegate:
-                    const SliverGridDelegateWithFixedCrossAxisCount(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 7,
                   mainAxisSpacing: 4,
                   crossAxisSpacing: 4,
@@ -168,52 +193,41 @@ class _AgendaTabState extends State<_AgendaTab>
                   final day = cells[i];
                   if (day == null) return const SizedBox();
                   final isSelected = _selectedDay != null &&
-                      day.year == _selectedDay!.year &&
-                      day.month == _selectedDay!.month &&
-                      day.day == _selectedDay!.day;
-                  final isToday = day.year == DateTime.now().year &&
-                      day.month == DateTime.now().month &&
-                      day.day == DateTime.now().day;
+                      DateUtils.isSameDay(day, _selectedDay);
+                  final isToday = DateUtils.isSameDay(day, now);
                   final dateStr = _formatDate(day);
-                  final hasAppt = ctrl.allAppointments
-                      .any((a) => a['date'] == dateStr);
+                  final hasAppt =
+                      ctrl.allAppointments.any((a) => a['date'] == dateStr);
 
                   return GestureDetector(
+                    behavior: HitTestBehavior.opaque,
                     onTap: () => setState(() => _selectedDay = day),
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 150),
                       decoration: BoxDecoration(
                         color: isSelected
-                            ? Colors.white
+                            ? Vv2.primary
                             : isToday
-                                ? Colors.white.withValues(alpha: 0.2)
+                                ? Vv2.primaryContainer
                                 : Colors.transparent,
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(Vv2.rControl),
                       ),
                       child: Stack(
                         alignment: Alignment.center,
                         children: [
                           Text(
                             '${day.day}',
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: isSelected || isToday
-                                  ? FontWeight.bold
-                                  : FontWeight.normal,
-                              color: isSelected
-                                  ? AppColors.primary
-                                  : Colors.white,
-                              fontFamily: 'Poppins',
-                            ),
+                            style: Vv2.t(14, 20, isSelected || isToday ? 700 : 500,
+                                color: isSelected ? Vv2.onPrimary : Vv2.text),
                           ),
-                          if (hasAppt && !isSelected)
+                          if (hasAppt)
                             Positioned(
-                              bottom: 3,
+                              bottom: 4,
                               child: Container(
-                                width: 4,
-                                height: 4,
-                                decoration: const BoxDecoration(
-                                  color: Colors.white70,
+                                width: 5,
+                                height: 5,
+                                decoration: BoxDecoration(
+                                  color: isSelected ? Vv2.onPrimary : Vv2.brand,
                                   shape: BoxShape.circle,
                                 ),
                               ),
@@ -227,83 +241,42 @@ class _AgendaTabState extends State<_AgendaTab>
             ],
           ),
         ),
-
-        // ── Lista de consultas do dia selecionado ──────────────────
-        Expanded(
-          child: Obx(() {
-            if (_selectedDay == null) {
-              return const Center(child: _EmptyDay());
-            }
-            final dateStr = _formatDate(_selectedDay!);
-            final appts = ctrl.allAppointments
-                .where((a) => a['date'] == dateStr)
-                .toList();
-            if (appts.isEmpty) {
-              return Column(
+        const SizedBox(height: 16),
+        Obx(() {
+          if (_selectedDay == null) return const _EmptyDay();
+          final dateStr = _formatDate(_selectedDay!);
+          final appts =
+              ctrl.allAppointments.where((a) => a['date'] == dateStr).toList();
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.calendar_today_outlined,
-                            size: 16, color: AppColors.textLight),
-                        const SizedBox(width: 8),
-                        Text(
-                          dateStr,
-                          style: const TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.textMedium),
-                        ),
-                      ],
+                  const VvIcon(VvFn.calendar, size: 18, color: Vv2.primary),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      appts.isEmpty
+                          ? dateStr
+                          : '$dateStr · ${appts.length} consulta${appts.length > 1 ? 's' : ''}',
+                      style: Vv2.t(14, 20, 600),
                     ),
                   ),
-                  const Expanded(child: Center(child: _EmptyDay())),
                 ],
-              );
-            }
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.calendar_today_outlined,
-                          size: 16, color: AppColors.primary),
-                      const SizedBox(width: 8),
-                      Text(
-                        '$dateStr · ${appts.length} consulta${appts.length > 1 ? 's' : ''}',
-                        style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.textDark),
-                      ),
-                    ],
-                  ),
-                ),
-                Expanded(
-                  child: ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-                    itemCount: appts.length,
-                    separatorBuilder: (_, __) =>
-                        const SizedBox(height: 10),
-                    itemBuilder: (_, i) =>
-                        _AppointmentCard(index: i, appt: appts[i]),
-                  ),
-                ),
-              ],
-            );
-          }),
-        ),
+              ),
+              const SizedBox(height: 12),
+              if (appts.isEmpty)
+                const _EmptyDay()
+              else
+                for (var i = 0; i < appts.length; i++) ...[
+                  _AppointmentCard(index: i, appt: appts[i]),
+                  const SizedBox(height: 12),
+                ],
+            ],
+          );
+        }),
       ],
     );
-  }
-
-  // ── Conteúdo da aba Histórico ───────────────────────────────────────
-
-  Widget _buildHistoricoContent(HomeController ctrl) {
-    return _HistoricoContent(ctrl: ctrl);
   }
 }
 
@@ -338,34 +311,36 @@ class _HistoricoContentState extends State<_HistoricoContent> {
     'pending_payment': 'Aguard. pagamento',
   };
 
-  static const _statusColors = {
-    'completed': Color(0xFF22C55E),
-    'cancelled': Color(0xFFEF4444),
-    'rejected': Color(0xFFEF4444),
-    'confirmed': AppColors.primary,
-    'pending_confirmation': Color(0xFFF59E0B),
-    'pending_payment': Color(0xFFF59E0B),
-  };
+  static VvStatusKind _kind(String s) => switch (s) {
+        'completed' => VvStatusKind.success,
+        'cancelled' || 'rejected' => VvStatusKind.danger,
+        'confirmed' => VvStatusKind.info,
+        'pending_confirmation' || 'pending_payment' => VvStatusKind.warning,
+        _ => VvStatusKind.neutral,
+      };
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-        // ── Busca ────────────────────────────────────────────────────
-        Container(
-          color: Colors.white,
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(Vv2.gutter, 12, Vv2.gutter, 8),
           child: TextField(
             controller: _searchCtrl,
-            onChanged: (v) => setState(() => _searchQuery = v.trim().toLowerCase()),
+            style: Vv2.t(14, 20, 400),
+            onChanged: (v) =>
+                setState(() => _searchQuery = v.trim().toLowerCase()),
             decoration: InputDecoration(
-              hintText: 'Buscar por pet ou tutor...',
-              hintStyle: const TextStyle(
-                  fontSize: 13, color: AppColors.textLight, fontFamily: 'Poppins'),
-              prefixIcon: const Icon(Icons.search, size: 20, color: AppColors.textLight),
+              hintText: 'Buscar por pet ou tutor',
+              hintStyle: Vv2.t(14, 20, 400, color: Vv2.outline),
+              prefixIcon: const Padding(
+                padding: EdgeInsets.all(14),
+                child: VvIcon(VvFn.search, size: 20, color: Vv2.outline),
+              ),
               suffixIcon: _searchQuery.isNotEmpty
                   ? IconButton(
-                      icon: const Icon(Icons.close, size: 18, color: AppColors.textLight),
+                      tooltip: 'Limpar busca',
+                      icon: const VvIcon(VvFn.close, size: 18, color: Vv2.outline),
                       onPressed: () {
                         _searchCtrl.clear();
                         setState(() => _searchQuery = '');
@@ -373,35 +348,41 @@ class _HistoricoContentState extends State<_HistoricoContent> {
                     )
                   : null,
               filled: true,
-              fillColor: const Color(0xFFF3F4F6),
-              contentPadding: const EdgeInsets.symmetric(vertical: 10),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide.none,
+              fillColor: Vv2.surface,
+              constraints: const BoxConstraints(minHeight: Vv2.fieldMin),
+              contentPadding: const EdgeInsets.symmetric(vertical: 12),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(Vv2.rControl),
+                borderSide: const BorderSide(color: Vv2.divider),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(Vv2.rControl),
+                borderSide: const BorderSide(color: Vv2.primary, width: 2),
               ),
             ),
           ),
         ),
-        // ── Filtros ─────────────────────────────────────────────────
-        Container(
-          color: Colors.white,
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-          child: Row(
+        Padding(
+          padding: const EdgeInsets.fromLTRB(Vv2.gutter, 0, Vv2.gutter, 8),
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
             children: [
-              _FilterChip(label: 'Todos', selected: _filter == 0,
+              _FilterChip(
+                  label: 'Todos',
+                  selected: _filter == 0,
                   onTap: () => setState(() => _filter = 0)),
-              const SizedBox(width: 8),
-              _FilterChip(label: 'Concluídas', selected: _filter == 1,
+              _FilterChip(
+                  label: 'Concluídas',
+                  selected: _filter == 1,
                   onTap: () => setState(() => _filter = 1)),
-              const SizedBox(width: 8),
-              _FilterChip(label: 'Canceladas', selected: _filter == 2,
+              _FilterChip(
+                  label: 'Canceladas',
+                  selected: _filter == 2,
                   onTap: () => setState(() => _filter = 2)),
             ],
           ),
         ),
-        const Divider(height: 1),
-
-        // ── Lista ───────────────────────────────────────────────────
         Expanded(
           child: Obx(() {
             final all = widget.ctrl.allAppointments.where((a) {
@@ -418,7 +399,6 @@ class _HistoricoContentState extends State<_HistoricoContent> {
               return pet.contains(_searchQuery) || owner.contains(_searchQuery);
             }).toList()
               ..sort((a, b) {
-                // Ordena por data decrescente
                 final da = a['date'] ?? '';
                 final db = b['date'] ?? '';
                 final ta = a['time'] ?? '';
@@ -432,151 +412,105 @@ class _HistoricoContentState extends State<_HistoricoContent> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.history_rounded,
-                        size: 56, color: Colors.grey.shade300),
+                    const VvIcon(VvFn.emptySearch, size: 48, color: Vv2.outline),
                     const SizedBox(height: 12),
-                    Text(
-                      'Nenhuma consulta encontrada',
-                      style: TextStyle(
-                          fontSize: 14,
-                          color: Colors.grey.shade400,
-                          fontFamily: 'Poppins'),
-                    ),
+                    Text('Nenhuma consulta encontrada',
+                        style: Vv2.t(14, 20, 400, color: Vv2.textSecondary)),
                   ],
                 ),
               );
             }
 
             return ListView.separated(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(Vv2.gutter),
               itemCount: all.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 10),
+              separatorBuilder: (_, __) => const SizedBox(height: 12),
               itemBuilder: (_, i) {
                 final appt = all[i];
                 final status = appt['status'] ?? '';
                 final statusLabel = _statusLabels[status] ?? status;
-                final statusColor = _statusColors[status] ?? AppColors.textLight;
                 final rating = appt['rating'];
+                final stars = int.tryParse((rating ?? '').toString()) ?? 0;
 
-                return GestureDetector(
-                  onTap: () => Get.toNamed(Routes.appointmentDetail, arguments: appt),
-                  child: Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: const Color(0xFFE5E7EB)),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Cabeçalho: pet + status
-                      Row(
+                return Semantics(
+                  button: true,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () =>
+                        Get.toNamed(Routes.appointmentDetail, arguments: appt),
+                    child: Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: Vv2.surface,
+                        borderRadius: BorderRadius.circular(Vv2.rCard),
+                        boxShadow: Vv2.cardShadow,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Container(
-                            width: 38,
-                            height: 38,
-                            decoration: BoxDecoration(
-                              color: AppColors.primary.withValues(alpha: 0.1),
-                              shape: BoxShape.circle,
-                            ),
-                            child: const Icon(Icons.pets,
-                                color: AppColors.primary, size: 20),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  appt['pet'] ?? '',
-                                  style: const TextStyle(
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 14,
-                                      color: AppColors.textDark,
-                                      fontFamily: 'Poppins'),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Container(
+                                width: 40,
+                                height: 40,
+                                decoration: const BoxDecoration(
+                                    color: Vv2.primaryContainer,
+                                    shape: BoxShape.circle),
+                                child: const Center(
+                                    child: VvIcon(VvFn.petFallback,
+                                        size: 22, color: Vv2.primary)),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(appt['pet'] ?? '',
+                                        style: Vv2.t(16, 24, 600)),
+                                    Text(appt['owner'] ?? '',
+                                        style: Vv2.bodyMedium),
+                                  ],
                                 ),
-                                Text(
-                                  appt['owner'] ?? '',
-                                  style: const TextStyle(
-                                      fontSize: 12,
-                                      color: AppColors.textMedium,
-                                      fontFamily: 'Poppins'),
+                              ),
+                              const SizedBox(width: 8),
+                              VvStatusChip(statusLabel, kind: _kind(status)),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          Text(
+                            [
+                              '${appt['date'] ?? ''} · ${appt['time'] ?? ''}',
+                              if ((appt['service'] ?? '').isNotEmpty)
+                                appt['service']!,
+                              if ((appt['value'] ?? '').isNotEmpty)
+                                'R\$ ${appt['value']}',
+                            ].join(' · '),
+                            style: Vv2.bodyMedium,
+                          ),
+                          if (stars > 0) ...[
+                            const SizedBox(height: 8),
+                            Row(
+                              children: [
+                                Text('Avaliação ', style: Vv2.bodySmall),
+                                ...List.generate(
+                                  5,
+                                  (si) => Icon(
+                                    si < stars
+                                        ? Icons.star_rounded
+                                        : Icons.star_outline_rounded,
+                                    size: 16,
+                                    color: const Color(0xFFF5A623),
+                                  ),
                                 ),
                               ],
                             ),
-                          ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: statusColor.withValues(alpha: 0.1),
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Text(
-                              statusLabel,
-                              style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w600,
-                                  color: statusColor,
-                                  fontFamily: 'Poppins'),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-                      const Divider(height: 1),
-                      const SizedBox(height: 10),
-                      // Detalhes
-                      Row(
-                        children: [
-                          _InfoChip(
-                              icon: Icons.calendar_today_outlined,
-                              label: appt['date'] ?? ''),
-                          const SizedBox(width: 12),
-                          _InfoChip(
-                              icon: Icons.access_time_outlined,
-                              label: appt['time'] ?? ''),
-                        ],
-                      ),
-                      const SizedBox(height: 6),
-                      Row(
-                        children: [
-                          _InfoChip(
-                              icon: Icons.medical_services_outlined,
-                              label: appt['service'] ?? ''),
-                          const SizedBox(width: 12),
-                          _InfoChip(
-                              icon: Icons.attach_money,
-                              label: 'R\$ ${appt['value'] ?? ''}'),
-                        ],
-                      ),
-                      // Avaliação do cliente (se houver)
-                      if (rating != null && rating != '') ...[
-                        const SizedBox(height: 10),
-                        const Divider(height: 1),
-                        const SizedBox(height: 8),
-                        Row(
-                          children: [
-                            const Text('Avaliação: ',
-                                style: TextStyle(
-                                    fontSize: 12,
-                                    color: AppColors.textMedium,
-                                    fontFamily: 'Poppins')),
-                            ...List.generate(5, (si) => Icon(
-                                  si < (int.tryParse(rating.toString()) ?? 0)
-                                      ? Icons.star_rounded
-                                      : Icons.star_outline_rounded,
-                                  size: 14,
-                                  color: Colors.amber,
-                                )),
                           ],
-                        ),
-                      ],
-                    ],
+                        ],
+                      ),
+                    ),
                   ),
-                ),
-                ); // GestureDetector
+                );
               },
             );
           }),
@@ -595,46 +529,27 @@ class _FilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-        decoration: BoxDecoration(
-          color: selected ? AppColors.primary : const Color(0xFFF3F4F6),
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: selected ? Colors.white : AppColors.textMedium,
-              fontFamily: 'Poppins'),
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          constraints: const BoxConstraints(minHeight: 40),
+          alignment: Alignment.center,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          decoration: BoxDecoration(
+            color: selected ? Vv2.primary : Vv2.surface,
+            borderRadius: BorderRadius.circular(Vv2.rPill),
+            border: Border.all(color: selected ? Vv2.primary : Vv2.divider),
+          ),
+          child: Text(label,
+              style: Vv2.t(14, 20, 600,
+                  color: selected ? Vv2.onPrimary : Vv2.textSecondary)),
         ),
       ),
-    );
-  }
-}
-
-class _InfoChip extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  const _InfoChip({required this.icon, required this.label});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: 13, color: AppColors.textLight),
-        const SizedBox(width: 4),
-        Text(label,
-            style: const TextStyle(
-                fontSize: 12,
-                color: AppColors.textMedium,
-                fontFamily: 'Poppins')),
-      ],
     );
   }
 }

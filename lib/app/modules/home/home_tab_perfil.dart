@@ -405,45 +405,77 @@ class _PerfilTabState extends State<_PerfilTab> {
                     final c = Get.find<HomeController>();
                     final photoUrl = c.professionalPhotoUrl.value;
                     final uploading = c.isUploadingPhoto.value;
-                    return Stack(
-                      children: [
-                        CircleAvatar(
-                          radius: 44,
-                          backgroundColor: AppColors.primary.withValues(alpha: 0.12),
-                          backgroundImage: photoUrl.isNotEmpty
-                              ? (photoUrl.startsWith('data:image')
-                                  ? MemoryImage(base64Decode(photoUrl.split(',').last))
-                                  : NetworkImage(photoUrl) as ImageProvider)
-                              : null,
-                          child: photoUrl.isEmpty
-                              ? const Icon(Icons.person_rounded,
-                                  size: 44, color: AppColors.primary)
-                              : null,
-                        ),
-                        Positioned(
-                          bottom: 0,
-                          right: 0,
-                          child: GestureDetector(
-                            onTap: uploading ? null : c.pickAndUploadPhoto,
-                            child: Container(
-                              width: 28,
-                              height: 28,
-                              decoration: BoxDecoration(
-                                color: AppColors.accent,
-                                shape: BoxShape.circle,
-                                border: Border.all(color: Colors.white, width: 2),
+                    ImageProvider? img;
+                    if (photoUrl.isNotEmpty) {
+                      try {
+                        img = photoUrl.startsWith('data:image')
+                            ? MemoryImage(base64Decode(photoUrl.split(',').last))
+                            : NetworkImage(photoUrl) as ImageProvider;
+                      } catch (_) {
+                        img = null;
+                      }
+                    }
+                    final side = (MediaQuery.sizeOf(context).width - 40)
+                        .clamp(160.0, 280.0);
+                    return Semantics(
+                      button: true,
+                      label: img == null
+                          ? 'Adicionar foto de perfil'
+                          : 'Trocar foto de perfil',
+                      child: GestureDetector(
+                        onTap: uploading ? null : c.pickAndUploadPhoto,
+                        child: SizedBox(
+                          width: side,
+                          height: side,
+                          child: Stack(
+                            children: [
+                              Positioned.fill(
+                                child: ClipRRect(
+                                  borderRadius:
+                                      BorderRadius.circular(Vv2.rOverlay),
+                                  child: img != null
+                                      ? Image(
+                                          image: img,
+                                          fit: BoxFit.cover,
+                                          filterQuality: FilterQuality.high,
+                                          gaplessPlayback: true,
+                                        )
+                                      : Container(
+                                          color: Vv2.primaryContainer,
+                                          child: const Center(
+                                            child: VvIcon(VvFn.userFallback,
+                                                size: 72, color: Vv2.primary),
+                                          ),
+                                        ),
+                                ),
                               ),
-                              child: uploading
-                                  ? const Padding(
-                                      padding: EdgeInsets.all(6),
-                                      child: CircularProgressIndicator(
-                                          strokeWidth: 2, color: Colors.white))
-                                  : const Icon(Icons.camera_alt_rounded,
-                                      size: 14, color: Colors.white),
-                            ),
+                              Positioned(
+                                bottom: 10,
+                                right: 10,
+                                child: Container(
+                                  width: Vv2.tapMin,
+                                  height: Vv2.tapMin,
+                                  decoration: BoxDecoration(
+                                    color: Vv2.primary,
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                        color: Vv2.surface, width: 3),
+                                  ),
+                                  child: uploading
+                                      ? const Padding(
+                                          padding: EdgeInsets.all(12),
+                                          child: CircularProgressIndicator(
+                                              strokeWidth: 2.5,
+                                              color: Colors.white))
+                                      : const Center(
+                                          child: VvIcon(VvFn.camera,
+                                              size: 22, color: Vv2.onPrimary)),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                      ],
+                      ),
                     );
                   }),
                   const SizedBox(height: 12),

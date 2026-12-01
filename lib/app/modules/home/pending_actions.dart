@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/vv2/vv2_tokens.dart';
+import '../../theme/vv2/vv_icons.dart';
+import '../../widgets/vv_buttons.dart';
 import 'home_controller.dart';
-
-const _green = Color(0xFF22C55E);
-const _amber = Color(0xFFF59E0B);
-const _amberDark = Color(0xFFB45309);
 
 /// Pode sugerir outros horários? Só pedidos feitos no app novo do tutor
 /// (canChooseTimes), nunca os do portal, e uma vez por pedido.
@@ -14,9 +13,41 @@ bool canSuggestTimes(Map<String, String> appt) =>
     appt['bookingOrigin'] != 'portal_web' &&
     (appt['proposalStatus'] ?? '').isEmpty;
 
-/// Botões grandes de resposta a um pedido pendente: Aceitar (verde),
-/// Sugerir outros horários (amarelo) e Recusar (vermelho). Quando já há
-/// sugestões enviadas, mostra o aviso de que o tutor está escolhendo.
+/// Tempo que resta para o profissional responder (negativo = esgotado).
+/// Mesmo critério do detalhe e do servidor (expireUnanswered): responseDeadline
+/// (pedido redirecionado) ou 3 h a partir do pagamento aprovado/criação.
+/// Null quando não há como calcular ou quando a vez é do tutor.
+Duration? pendingTimeLeft(Map<String, String> appt) {
+  if (appt['proposalStatus'] == 'awaiting_tutor') return null;
+  final respMs = int.tryParse(appt['responseDeadline'] ?? '');
+  if (respMs != null) {
+    return Duration(milliseconds: respMs - DateTime.now().millisecondsSinceEpoch);
+  }
+  final paid = appt['paymentStatus'] == 'approved'
+      ? DateTime.tryParse(appt['paymentUpdatedAt'] ?? '')
+      : null;
+  final created = paid ?? DateTime.tryParse(appt['createdAt'] ?? '');
+  if (created == null) return null;
+  return const Duration(minutes: 180) - DateTime.now().difference(created);
+}
+
+bool pendingExpired(Map<String, String> appt) {
+  final left = pendingTimeLeft(appt);
+  return left != null && left.inSeconds <= 0;
+}
+
+/// "2 h 25 min", "34 min" ou, no último minuto, "45 s".
+String formatTimeLeft(Duration d) {
+  final s = d.inSeconds;
+  if (s <= 0) return '0 min';
+  if (s < 60) return '$s s';
+  final h = s ~/ 3600, m = (s % 3600) ~/ 60;
+  return h > 0 ? '$h h ${m.toString().padLeft(2, '0')} min' : '$m min';
+}
+
+/// Respostas a um pedido pendente: Aceitar, Sugerir horários e Recusar.
+/// Com sugestões já enviadas mostra o aviso de que o tutor está escolhendo;
+/// com o prazo esgotado mostra "Prazo esgotado" (sem ações).
 class PendingActions extends StatelessWidget {
   final Map<String, String> appt;
   final VoidCallback onAccept;
@@ -40,99 +71,75 @@ class PendingActions extends StatelessWidget {
     return '${two(d.day)}/${two(d.month)} às ${two(d.hour)}:${two(d.minute)}';
   }
 
+  Widget _notice(Color bg, Color fg, VvFn icon, String text) => Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+            color: bg, borderRadius: BorderRadius.circular(Vv2.rControl)),
+        child: Row(
+          children: [
+            VvIcon(icon, size: 22, color: fg),
+            const SizedBox(width: 10),
+            Expanded(child: Text(text, style: Vv2.t(13, 18, 600, color: fg))),
+          ],
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
     if (appt['proposalStatus'] == 'awaiting_tutor') {
       final until = _deadlineLabel;
-      return Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: const Color(0xFFFEF3C7),
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Row(
-          children: [
-            const Icon(Icons.schedule_send_rounded, color: _amberDark, size: 22),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                'Você sugeriu outros horários. Aguardando o tutor escolher'
-                '${until != null ? ' (até $until)' : ''}.',
-                style: const TextStyle(
-                    fontSize: 13, fontWeight: FontWeight.w600, color: _amberDark),
-              ),
-            ),
-          ],
-        ),
+      return _notice(
+        const Color(0xFFFFF4D8),
+        const Color(0xFF704900),
+        VvFn.calendar,
+        'Você sugeriu outros horários. Aguardando o tutor escolher'
+        '${until != null ? ' (até $until)' : ''}.',
+      );
+    }
+    if (pendingExpired(appt)) {
+      return _notice(
+        const Color(0xFFFDECEB),
+        const Color(0xFF9B2424),
+        VvFn.close,
+        'Prazo esgotado. A solicitação foi recusada automaticamente por falta de resposta.',
       );
     }
 
     final suggest = canSuggestTimes(appt);
+    final big = MediaQuery.textScalerOf(context).scale(14) > 16.5;
+    final suggestBtn = VvPillButton(
+      label: 'Sugerir horários',
+      kind: VvPillKind.outlined,
+      onTap: busy ? null : onSuggest,
+    );
+    final rejectBtn = VvPillButton(
+      label: 'Recusar',
+      kind: VvPillKind.dangerOutlined,
+      onTap: busy ? null : onReject,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SizedBox(
-          height: 52,
-          child: ElevatedButton.icon(
-            onPressed: busy ? null : onAccept,
-            icon: busy
-                ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                : const Icon(Icons.check_rounded, size: 24),
-            label: Text(busy ? 'Aceitando...' : 'Aceitar',
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: _green,
-              foregroundColor: Colors.white,
-              elevation: 0,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-            ),
-          ),
+        VvPillButton(
+          label: busy ? 'Aceitando...' : 'Aceitar',
+          loading: busy,
+          onTap: busy ? null : onAccept,
         ),
-        const SizedBox(height: 10),
-        Row(
-          children: [
-            if (suggest) ...[
-              Expanded(
-                child: SizedBox(
-                  height: 50,
-                  child: ElevatedButton.icon(
-                    onPressed: busy ? null : onSuggest,
-                    icon: const Icon(Icons.edit_calendar_rounded, size: 20),
-                    label: const Text('Sugerir horários',
-                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: _amber,
-                      foregroundColor: Colors.white,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
+        const SizedBox(height: 8),
+        if (big) ...[
+          if (suggest) ...[suggestBtn, const SizedBox(height: 8)],
+          rejectBtn,
+        ] else
+          Row(
+            children: [
+              if (suggest) ...[
+                Expanded(child: suggestBtn),
+                const SizedBox(width: 8),
+              ],
+              Expanded(child: rejectBtn),
             ],
-            Expanded(
-              child: SizedBox(
-                height: 50,
-                child: OutlinedButton.icon(
-                  onPressed: busy ? null : onReject,
-                  icon: const Icon(Icons.close_rounded, size: 22),
-                  label: const Text('Recusar',
-                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.error,
-                    side: const BorderSide(color: AppColors.error, width: 1.5),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
+          ),
       ],
     );
   }
@@ -392,7 +399,7 @@ class _SuggestTimesSheetState extends State<_SuggestTimesSheet> {
                 child: ElevatedButton(
                   onPressed: _sending ? null : _send,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: _amber,
+                    backgroundColor: Vv2.primary,
                     foregroundColor: Colors.white,
                     elevation: 0,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
@@ -470,9 +477,9 @@ class _ChoiceChip extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 10),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: selected ? _amber : Colors.white,
+          color: selected ? Vv2.primaryContainer : Colors.white,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: selected ? _amber : const Color(0xFFE5E7EB), width: 1.5),
+          border: Border.all(color: selected ? Vv2.primary : const Color(0xFFE5E7EB), width: 1.5),
         ),
         child: DefaultTextStyle.merge(
           style: TextStyle(color: selected ? Colors.white : AppColors.textDark),

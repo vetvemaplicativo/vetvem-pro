@@ -10,9 +10,13 @@ import '../../routes/app_routes.dart';
 import '../../services/taxonomy_service.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/shimmer.dart';
+import '../../widgets/vv_chip.dart';
+import '../../theme/vv2/vv2_tokens.dart';
+import '../../theme/vv2/vv_icons.dart';
 import '../auth/register/register_controller.dart' show RegisterController;
 import '../calc/calc_home_view.dart';
 import 'home_controller.dart';
+import 'home_nav_v2.dart';
 import 'profile_extras.dart';
 import 'service_sheet.dart';
 import 'travel_settings_view.dart';
@@ -41,40 +45,9 @@ class HomeView extends GetView<HomeController> {
           default: return const _InicioTab();
         }
       }),
-      bottomNavigationBar: Obx(() => BottomNavigationBar(
+      bottomNavigationBar: Obx(() => HomeNavV2(
             currentIndex: controller.currentTab.value,
             onTap: controller.changeTab,
-            type: BottomNavigationBarType.fixed,
-            selectedItemColor: AppColors.primary,
-            unselectedItemColor: AppColors.textLight,
-            selectedLabelStyle: const TextStyle(
-                fontFamily: 'Poppins',
-                fontSize: 10,
-                fontWeight: FontWeight.w600),
-            unselectedLabelStyle:
-                const TextStyle(fontFamily: 'Poppins', fontSize: 10),
-            items: const [
-              BottomNavigationBarItem(
-                  icon: Icon(Icons.home_outlined),
-                  activeIcon: Icon(Icons.home_rounded),
-                  label: 'Início'),
-              BottomNavigationBarItem(
-                  icon: Icon(Icons.calendar_month_outlined),
-                  activeIcon: Icon(Icons.calendar_month_rounded),
-                  label: 'Agenda'),
-              BottomNavigationBarItem(
-                  icon: Icon(Icons.medical_services_outlined),
-                  activeIcon: Icon(Icons.medical_services_rounded),
-                  label: 'Serviços'),
-              BottomNavigationBarItem(
-                  icon: Icon(Icons.account_balance_wallet_outlined),
-                  activeIcon: Icon(Icons.account_balance_wallet_rounded),
-                  label: 'Financeiro'),
-              BottomNavigationBarItem(
-                  icon: Icon(Icons.person_outline_rounded),
-                  activeIcon: Icon(Icons.person_rounded),
-                  label: 'Perfil'),
-            ],
           )),
     );
   }

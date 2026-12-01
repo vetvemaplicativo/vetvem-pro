@@ -10,6 +10,10 @@ import '../../theme/app_theme.dart';
 import 'attachments_field.dart';
 import 'extras_section.dart';
 import 'home_controller.dart';
+import '../../theme/vv2/vv2_tokens.dart';
+import '../../theme/vv2/vv_icons.dart';
+import '../../widgets/vv_buttons.dart';
+import '../../widgets/vv_chip.dart';
 
 class AppointmentDetailView extends StatefulWidget {
   const AppointmentDetailView({super.key});
@@ -153,11 +157,7 @@ class _AppointmentDetailViewState extends State<AppointmentDetailView> {
     super.dispose();
   }
 
-  String get _timerLabel {
-    final m = _secondsLeft ~/ 60;
-    final s = _secondsLeft % 60;
-    return '${m.toString().padLeft(2, '0')}:${s.toString().padLeft(2, '0')}';
-  }
+  String get _timerLabel => formatTimeLeft(Duration(seconds: _secondsLeft));
 
   @override
   Widget build(BuildContext context) {
@@ -168,13 +168,6 @@ class _AppointmentDetailViewState extends State<AppointmentDetailView> {
     final isCompleted = status == 'completed';
     final isRejected = status == 'rejected' || status == 'cancelled';
 
-    final statusColor = isPending
-        ? const Color(0xFFF59E0B)
-        : isConfirmed
-            ? const Color(0xFF22C55E)
-            : isCompleted
-                ? AppColors.primary
-                : AppColors.error;
     final statusLabel = ended
         ? 'Encerrada'
         : isPending
@@ -186,64 +179,55 @@ class _AppointmentDetailViewState extends State<AppointmentDetailView> {
                 : isRejected
                     ? 'Recusado'
                     : 'Cancelado';
-    final statusIcon = isPending
-        ? Icons.schedule_rounded
-        : isConfirmed
-            ? Icons.check_circle_rounded
-            : isCompleted
-                ? Icons.task_alt_rounded
-                : Icons.cancel_rounded;
+    final statusKind = ended
+        ? VvStatusKind.neutral
+        : isPending
+            ? VvStatusKind.warning
+            : isConfirmed
+                ? VvStatusKind.success
+                : isCompleted
+                    ? VvStatusKind.info
+                    : VvStatusKind.danger;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Vv2.canvas,
       body: Column(
         children: [
           // Header
-          Material(
-            color: AppColors.primary,
+          Container(
+            color: Vv2.brand,
             child: SafeArea(
               bottom: false,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(8, 8, 20, 20),
-                child: Row(
+                padding: const EdgeInsets.fromLTRB(Vv2.gutter, 12, Vv2.gutter, 20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    IconButton(
-                      icon: const Icon(Icons.arrow_back_ios_new,
-                          color: Colors.white, size: 20),
-                      onPressed: () => Get.back(),
-                    ),
-                    const Expanded(
-                      child: Text(
-                        'Detalhe da consulta',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          fontFamily: 'Poppins',
+                    Semantics(
+                      button: true,
+                      label: 'Voltar',
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => Get.back(),
+                        child: Container(
+                          width: Vv2.tapMin,
+                          height: Vv2.tapMin,
+                          decoration: const BoxDecoration(
+                              color: Vv2.surface, shape: BoxShape.circle),
+                          child: const Center(
+                              child: VvIcon(VvFn.back,
+                                  size: 20, color: Vv2.primary)),
                         ),
                       ),
                     ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 5),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.2),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: Colors.white.withValues(alpha: 0.4)),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(statusIcon, color: Colors.white, size: 14),
-                          const SizedBox(width: 4),
-                          Text(statusLabel,
-                              style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700)),
-                        ],
-                      ),
+                    const SizedBox(height: 12),
+                    Semantics(
+                      header: true,
+                      child: Text('Detalhe da consulta',
+                          style: Vv2.t(24, 32, 700, color: Vv2.onBrand)),
                     ),
+                    const SizedBox(height: 8),
+                    VvStatusChip(statusLabel, kind: statusKind),
                   ],
                 ),
               ),
@@ -252,8 +236,10 @@ class _AppointmentDetailViewState extends State<AppointmentDetailView> {
 
           // Conteúdo
           Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(20),
+            child: DefaultTextStyle.merge(
+              style: const TextStyle(fontFamily: Vv2.fontFamily),
+              child: SingleChildScrollView(
+              padding: const EdgeInsets.all(Vv2.gutter),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -294,21 +280,16 @@ class _AppointmentDetailViewState extends State<AppointmentDetailView> {
                     ),
                     const SizedBox(height: 20),
                   ],
-                  // Timer / aviso de prazo esgotado
-                  if (isPending) ...[
+                  // Prazo para responder (some quando a vez é do tutor)
+                  if (isPending && appt['proposalStatus'] != 'awaiting_tutor') ...[
                     Container(
                       width: double.infinity,
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
                         color: _expired
-                            ? const Color(0xFFFEE2E2)
-                            : const Color(0xFFFEF3C7),
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                            color: (_expired
-                                    ? AppColors.error
-                                    : const Color(0xFFF59E0B))
-                                .withValues(alpha: 0.4)),
+                            ? const Color(0xFFFDECEB)
+                            : const Color(0xFFFFF4D8),
+                        borderRadius: BorderRadius.circular(Vv2.rCard),
                       ),
                       child: Row(
                         children: [
@@ -317,10 +298,10 @@ class _AppointmentDetailViewState extends State<AppointmentDetailView> {
                                   ? Icons.timer_off_outlined
                                   : Icons.timer_outlined,
                               color: _expired
-                                  ? AppColors.error
-                                  : const Color(0xFFD97706),
-                              size: 20),
-                          const SizedBox(width: 10),
+                                  ? const Color(0xFF9B2424)
+                                  : const Color(0xFF704900),
+                              size: 24),
+                          const SizedBox(width: 12),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -329,50 +310,31 @@ class _AppointmentDetailViewState extends State<AppointmentDetailView> {
                                   _expired
                                       ? 'Prazo esgotado'
                                       : 'Responda dentro do prazo',
-                                  style: TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w600,
+                                  style: Vv2.t(14, 20, 700,
                                       color: _expired
-                                          ? AppColors.error
-                                          : const Color(0xFF92400E)),
+                                          ? const Color(0xFF9B2424)
+                                          : const Color(0xFF704900)),
                                 ),
+                                if (!_expired)
+                                  Text(_timerLabel,
+                                      style: Vv2.t(20, 28, 700,
+                                          color: const Color(0xFF704900))),
                                 Text(
                                   _expired
                                       ? 'A solicitação foi recusada automaticamente por falta de resposta.'
                                       : 'Caso não responda, a consulta será recusada automaticamente.',
-                                  style: TextStyle(
-                                      fontSize: 11,
-                                      color: (_expired
-                                              ? AppColors.error
-                                              : const Color(0xFF92400E))
-                                          .withValues(alpha: 0.8)),
+                                  style: Vv2.t(12, 18, 400,
+                                      color: _expired
+                                          ? const Color(0xFF9B2424)
+                                          : const Color(0xFF704900)),
                                 ),
                               ],
                             ),
                           ),
-                          if (!_expired) ...[
-                            const SizedBox(width: 12),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 10, vertical: 6),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFF59E0B),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Text(
-                                _timerLabel,
-                                style: const TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.white,
-                                    fontFamily: 'Poppins'),
-                              ),
-                            ),
-                          ],
                         ],
                       ),
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 16),
                   ],
 
                   // Data e hora
@@ -680,20 +642,15 @@ class _AppointmentDetailViewState extends State<AppointmentDetailView> {
 
                   const SizedBox(height: 32),
                 ],
-              ),
+            )),
             ),
           ),
 
-          // Botões de ação (aceitar / sugerir outros horários / recusar)
+          // Barra de ações fixa (só ações; sem abas)
           if (isPending && (!_expired || appt['proposalStatus'] == 'awaiting_tutor'))
-            Container(
-              padding: EdgeInsets.fromLTRB(
-                  20, 14, 20, 14 + MediaQuery.of(context).padding.bottom),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                border: Border(top: BorderSide(color: Color(0xFFE5E7EB))),
-              ),
-              child: PendingActions(
+            _dock(
+              context,
+              PendingActions(
                 appt: appt,
                 busy: _confirming,
                 onAccept: _onConfirm,
@@ -709,146 +666,97 @@ class _AppointmentDetailViewState extends State<AppointmentDetailView> {
             ),
 
           if (isConfirmed)
-            Container(
-              padding: EdgeInsets.fromLTRB(
-                  20, 12, 20, 12 + MediaQuery.of(context).padding.bottom),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                border: Border(top: BorderSide(color: Color(0xFFE5E7EB))),
-              ),
-              child: Column(
+            _dock(
+              context,
+              Column(
                 mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  ElevatedButton.icon(
-                    onPressed: () => Get.toNamed(
+                  VvPillButton(
+                    label: 'Concluir e preencher prontuário',
+                    onTap: () => Get.toNamed(
                       Routes.prontuarioForm,
                       arguments: {'appt': appt, 'mode': 'create'},
-                )?.then((_) => _loadProntuario()),
-                    icon: const Icon(Icons.history_edu_rounded, size: 18),
-                    label: const Text('Concluir e preencher prontuário'),
-                    style: ElevatedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12)),
-                      elevation: 0,
-                    ),
+                    )?.then((_) => _loadProntuario()),
                   ),
                   const SizedBox(height: 8),
                   TextButton(
                     onPressed: () => Get.back(),
-                    child: const Text('Voltar sem preencher',
-                        style: TextStyle(color: AppColors.textMedium)),
+                    style: TextButton.styleFrom(
+                        minimumSize: const Size.fromHeight(Vv2.tapMin)),
+                    child: Text('Voltar sem preencher',
+                        style: Vv2.t(14, 20, 600, color: Vv2.textSecondary)),
                   ),
                 ],
               ),
             ),
 
           if (isCompleted)
-            Container(
-              padding: EdgeInsets.fromLTRB(
-                  20, 12, 20, 12 + MediaQuery.of(context).padding.bottom),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                border: Border(top: BorderSide(color: Color(0xFFE5E7EB))),
-              ),
-              child: !_prontuarioLoaded
+            _dock(
+              context,
+              !_prontuarioLoaded
                   ? const SizedBox(
                       height: 48,
                       child: Center(
                           child: CircularProgressIndicator(strokeWidth: 2)))
                   : _prontuarioData == null
-                      ? ElevatedButton.icon(
-                          onPressed: () => Get.toNamed(
+                      ? VvPillButton(
+                          label: 'Preencher prontuário',
+                          onTap: () => Get.toNamed(
                             Routes.prontuarioForm,
                             arguments: {'appt': appt, 'mode': 'create'},
-                      )?.then((_) => _loadProntuario()),
-                          icon: const Icon(Icons.history_edu_rounded, size: 18),
-                          label: const Text('Preencher prontuário'),
-                          style: ElevatedButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(vertical: 14),
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12)),
-                            elevation: 0,
-                          ),
+                          )?.then((_) => _loadProntuario()),
                         )
                       : Column(
                           mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            ElevatedButton.icon(
-                              onPressed: () =>
-                                  _showProntuarioSheet(context),
-                              icon: const Icon(Icons.visibility_rounded,
-                                  size: 18),
-                              label: const Text('Ver prontuário'),
-                              style: ElevatedButton.styleFrom(
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 14),
-                                shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12)),
-                                elevation: 0,
-                              ),
+                            VvPillButton(
+                              label: 'Ver prontuário',
+                              onTap: () => _showProntuarioSheet(context),
                             ),
                             const SizedBox(height: 8),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: OutlinedButton.icon(
-                                    onPressed: () => Get.toNamed(
-                                      Routes.prontuarioForm,
-                                      arguments: {
-                                        'appt': appt,
-                                        'mode': 'edit',
-                                        'prontuario': _prontuarioData,
-                                      },
-                                )?.then((_) => _loadProntuario()),
-                                    icon: const Icon(Icons.edit_rounded,
-                                        size: 16),
-                                    label: const Text('Editar'),
-                                    style: OutlinedButton.styleFrom(
-                                      padding: const EdgeInsets.symmetric(
-                                          vertical: 12),
-                                      shape: RoundedRectangleBorder(
-                                          borderRadius:
-                                              BorderRadius.circular(12)),
-                                      foregroundColor: AppColors.primary,
-                                      side: const BorderSide(
-                                          color: AppColors.primary),
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: OutlinedButton.icon(
-                                    onPressed: () => Get.toNamed(
-                                      Routes.prontuarioForm,
-                                      arguments: {
-                                        'appt': appt,
-                                        'mode': 'complement',
-                                      },
-                                )?.then((_) => _loadProntuario()),
-                                    icon: const Icon(Icons.add_comment_rounded,
-                                        size: 16),
-                                    label: const Text('Complemento'),
-                                    style: OutlinedButton.styleFrom(
-                                      padding: const EdgeInsets.symmetric(
-                                          vertical: 12),
-                                      shape: RoundedRectangleBorder(
-                                          borderRadius:
-                                              BorderRadius.circular(12)),
-                                      foregroundColor:
-                                          const Color(0xFFF59E0B),
-                                      side: const BorderSide(
-                                          color: Color(0xFFF59E0B)),
-                                    ),
-                                  ),
-                                ),
-                              ],
+                            VvPillButton(
+                              label: 'Editar',
+                              kind: VvPillKind.outlined,
+                              onTap: () => Get.toNamed(
+                                Routes.prontuarioForm,
+                                arguments: {
+                                  'appt': appt,
+                                  'mode': 'edit',
+                                  'prontuario': _prontuarioData,
+                                },
+                              )?.then((_) => _loadProntuario()),
+                            ),
+                            const SizedBox(height: 8),
+                            VvPillButton(
+                              label: 'Complemento',
+                              kind: VvPillKind.outlined,
+                              onTap: () => Get.toNamed(
+                                Routes.prontuarioForm,
+                                arguments: {
+                                  'appt': appt,
+                                  'mode': 'complement',
+                                },
+                              )?.then((_) => _loadProntuario()),
                             ),
                           ],
                         ),
             ),
         ],
       ),
+    );
+  }
+
+  Widget _dock(BuildContext context, Widget child) {
+    return Container(
+      padding: EdgeInsets.fromLTRB(Vv2.gutter, 12, Vv2.gutter,
+          12 + MediaQuery.of(context).padding.bottom),
+      decoration: const BoxDecoration(
+        color: Vv2.surface,
+        boxShadow: Vv2.overlayShadow,
+      ),
+      child: child,
     );
   }
 
@@ -1194,9 +1102,9 @@ class _SectionCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        color: Vv2.surface,
+        borderRadius: BorderRadius.circular(Vv2.rCard),
+        boxShadow: Vv2.cardShadow,
       ),
       child: child,
     );
@@ -1211,13 +1119,13 @@ class _InfoIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 40,
-      height: 40,
+      width: 44,
+      height: 44,
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(10),
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(Vv2.rControl),
       ),
-      child: Icon(icon, color: color, size: 20),
+      child: Icon(icon, color: color, size: 22),
     );
   }
 }

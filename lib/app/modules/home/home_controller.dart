@@ -297,9 +297,9 @@ class HomeController extends GetxController {
     final picker = ImagePicker();
     final picked = await picker.pickImage(
       source: ImageSource.gallery,
-      maxWidth: 640,
-      maxHeight: 640,
-      imageQuality: 82,
+      maxWidth: 800,
+      maxHeight: 800,
+      imageQuality: 80,
     );
     if (picked == null) return;
 
@@ -914,6 +914,11 @@ class HomeController extends GetxController {
           completedAt is Timestamp ? completedAt.toDate().toIso8601String() : '',
       'createdAt':
           createdAt is Timestamp ? createdAt.toDate().toIso8601String() : '',
+      // Prazo de resposta do profissional (mesmo critério do detalhe).
+      'responseDeadline': '${(d['responseDeadline'] as num?)?.toInt() ?? ''}',
+      'paymentUpdatedAt': d['paymentUpdatedAt'] is Timestamp
+          ? (d['paymentUpdatedAt'] as Timestamp).toDate().toIso8601String()
+          : '',
     };
   }
 
