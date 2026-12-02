@@ -356,8 +356,14 @@ class _PerfilTabState extends State<_PerfilTab> {
                     final cats = c.professionalCategories.join(', ');
                     final crmv = c.professionalCrmv.value;
                     final sub = [if (cats.isNotEmpty) cats, if (crmv.isNotEmpty) crmv].join(' · ');
-                    return Text(sub.isEmpty ? '' : sub,
-                        style: const TextStyle(fontSize: 14, color: Vv2.textSecondary));
+                    return Padding(
+                      padding:
+                          const EdgeInsets.symmetric(horizontal: Vv2.gutter),
+                      child: Text(sub,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                              fontSize: 14, color: Vv2.textSecondary)),
+                    );
                   }),
                   const SizedBox(height: 8),
                   Obx(() {
