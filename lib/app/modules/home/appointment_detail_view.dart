@@ -812,18 +812,20 @@ class _AppointmentDetailViewState extends State<AppointmentDetailView> {
         minChildSize: 0.4,
         builder: (_, scrollCtrl) => Container(
           decoration: const BoxDecoration(
-            color: Colors.white,
+            color: Vv2.surface,
             borderRadius:
-                BorderRadius.vertical(top: Radius.circular(20)),
+                BorderRadius.vertical(top: Radius.circular(Vv2.rOverlay)),
           ),
-          child: Column(
+          child: DefaultTextStyle.merge(
+            style: const TextStyle(fontFamily: Vv2.fontFamily),
+            child: Column(
             children: [
               Container(
                 margin: const EdgeInsets.only(top: 12),
-                width: 40,
+                width: 32,
                 height: 4,
                 decoration: BoxDecoration(
-                    color: const Color(0xFFE5E7EB),
+                    color: Vv2.brand,
                     borderRadius: BorderRadius.circular(2)),
               ),
               Padding(
@@ -832,7 +834,7 @@ class _AppointmentDetailViewState extends State<AppointmentDetailView> {
                 child: Row(
                   children: [
                     const Icon(Icons.history_edu_rounded,
-                        color: AppColors.primary, size: 20),
+                        color: Vv2.primary, size: 20),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Column(
@@ -842,15 +844,15 @@ class _AppointmentDetailViewState extends State<AppointmentDetailView> {
                           Text(
                             'Prontuário — ${appt['pet']}',
                             style: const TextStyle(
-                                fontSize: 15,
+                                fontSize: 18,
                                 fontWeight: FontWeight.bold,
-                                color: AppColors.textDark),
+                                color: Vv2.text),
                           ),
                           if (editedAt != null)
                             const Text(
                               'Editado após envio ao cliente',
                               style: TextStyle(
-                                  fontSize: 11,
+                                  fontSize: 12,
                                   color: Color(0xFFF59E0B),
                                   fontWeight: FontWeight.w600),
                             ),
@@ -869,12 +871,12 @@ class _AppointmentDetailViewState extends State<AppointmentDetailView> {
                     if (peso.isNotEmpty)
                       _ProSheet('Peso', '$peso kg',
                           Icons.monitor_weight_outlined,
-                          AppColors.textMedium),
+                          Vv2.textSecondary),
                     if (vacinas.isNotEmpty) ...[
                       const SizedBox(height: 12),
                       _ProSheetTitle('Vacinas aplicadas',
                           Icons.vaccines_outlined,
-                          const Color(0xFF22C55E)),
+                          Vv2.primary),
                       ...vacinas.map((v) => Padding(
                             padding:
                                 const EdgeInsets.only(top: 6),
@@ -882,7 +884,7 @@ class _AppointmentDetailViewState extends State<AppointmentDetailView> {
                               const Icon(
                                   Icons.check_circle_rounded,
                                   size: 14,
-                                  color: Color(0xFF22C55E)),
+                                  color: Vv2.primary),
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Column(
@@ -891,17 +893,17 @@ class _AppointmentDetailViewState extends State<AppointmentDetailView> {
                                   children: [
                                     Text(v['nome'] ?? '',
                                         style: const TextStyle(
-                                            fontSize: 13,
+                                            fontSize: 14,
                                             fontWeight:
                                                 FontWeight.w600,
                                             color:
-                                                AppColors.textDark)),
+                                                Vv2.text)),
                                     if ((v['proximaDose'] ?? '')
                                         .isNotEmpty)
                                       Text(
                                           'Próxima dose: ${v['proximaDose']}',
                                           style: const TextStyle(
-                                              fontSize: 11,
+                                              fontSize: 12,
                                               color: AppColors
                                                   .textMedium)),
                                   ],
@@ -914,12 +916,12 @@ class _AppointmentDetailViewState extends State<AppointmentDetailView> {
                       const SizedBox(height: 16),
                       _ProSheetTitle('Medicamentos prescritos',
                           Icons.medication_outlined,
-                          const Color(0xFF3B82F6)),
+                          Vv2.primary),
                       ...medicamentos.map((m) => Container(
                             margin: const EdgeInsets.only(top: 8),
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF3B82F6)
+                              color: Vv2.primary
                                   .withValues(alpha: 0.06),
                               borderRadius:
                                   BorderRadius.circular(8),
@@ -930,9 +932,9 @@ class _AppointmentDetailViewState extends State<AppointmentDetailView> {
                               children: [
                                 Text(m['nome'] ?? '',
                                     style: const TextStyle(
-                                        fontSize: 13,
+                                        fontSize: 14,
                                         fontWeight: FontWeight.w700,
-                                        color: AppColors.textDark)),
+                                        color: Vv2.text)),
                                 Text(
                                     [
                                       m['dosagem'],
@@ -944,9 +946,9 @@ class _AppointmentDetailViewState extends State<AppointmentDetailView> {
                                             x.toString().isNotEmpty)
                                         .join(' · '),
                                     style: const TextStyle(
-                                        fontSize: 12,
+                                        fontSize: 13,
                                         color:
-                                            AppColors.textMedium)),
+                                            Vv2.textSecondary)),
                               ],
                             ),
                           )),
@@ -955,19 +957,19 @@ class _AppointmentDetailViewState extends State<AppointmentDetailView> {
                       const SizedBox(height: 16),
                       _ProSheetTitle('Observações clínicas',
                           Icons.notes_rounded,
-                          const Color(0xFFF59E0B)),
+                          const Color(0xFF704900)),
                       const SizedBox(height: 8),
                       Text(observacoes,
                           style: const TextStyle(
-                              fontSize: 13,
-                              color: AppColors.textDark,
+                              fontSize: 14,
+                              color: Vv2.text,
                               height: 1.6)),
                     ],
                     if ((p['anexos'] as List?)?.isNotEmpty == true) ...[
                       const SizedBox(height: 16),
                       const Divider(),
                       const SizedBox(height: 8),
-                      _ProSheetTitle('Anexos', Icons.attach_file_rounded, AppColors.primary),
+                      _ProSheetTitle('Anexos', Icons.attach_file_rounded, Vv2.primary),
                       const SizedBox(height: 8),
                       AnexosLinks(items: p['anexos'] as List),
                     ],
@@ -977,17 +979,17 @@ class _AppointmentDetailViewState extends State<AppointmentDetailView> {
                       const SizedBox(height: 8),
                       _ProSheetTitle('Complementos adicionados',
                           Icons.add_comment_rounded,
-                          const Color(0xFF8B5CF6)),
+                          Vv2.primary),
                       ..._complementos.map((c) => Container(
                             margin: const EdgeInsets.only(top: 8),
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF8B5CF6)
+                              color: Vv2.primary
                                   .withValues(alpha: 0.05),
                               borderRadius:
                                   BorderRadius.circular(10),
                               border: Border.all(
-                                  color: const Color(0xFF8B5CF6)
+                                  color: Vv2.primary
                                       .withValues(alpha: 0.2)),
                             ),
                             child: Column(
@@ -996,8 +998,8 @@ class _AppointmentDetailViewState extends State<AppointmentDetailView> {
                                 if ((c['texto']?.toString() ?? '').isNotEmpty)
                                   Text(c['texto'].toString(),
                                       style: const TextStyle(
-                                          fontSize: 13,
-                                          color: AppColors.textDark,
+                                          fontSize: 14,
+                                          color: Vv2.text,
                                           height: 1.5)),
                                 if ((c['anexos'] as List?)?.isNotEmpty == true) ...[
                                   if ((c['texto']?.toString() ?? '').isNotEmpty)
@@ -1013,6 +1015,7 @@ class _AppointmentDetailViewState extends State<AppointmentDetailView> {
                 ),
               ),
             ],
+          ),
           ),
         ),
       ),
@@ -1052,12 +1055,12 @@ Widget _ProSheet(String title, String value, IconData icon, Color color) {
     children: [
       Icon(icon, size: 16, color: color),
       const SizedBox(width: 8),
-      Text('$title: ',
-          style:
-              TextStyle(fontSize: 13, color: color, fontWeight: FontWeight.w600)),
-      Text(value,
-          style: const TextStyle(
-              fontSize: 13, color: AppColors.textDark, fontWeight: FontWeight.w600)),
+      Expanded(
+        child: Text.rich(TextSpan(children: [
+          TextSpan(text: '$title: ', style: Vv2.t(14, 20, 600, color: color)),
+          TextSpan(text: value, style: Vv2.t(14, 20, 600)),
+        ])),
+      ),
     ],
   );
 }
@@ -1067,9 +1070,7 @@ Widget _ProSheetTitle(String title, IconData icon, Color color) {
     children: [
       Icon(icon, size: 15, color: color),
       const SizedBox(width: 6),
-      Text(title,
-          style: TextStyle(
-              fontSize: 12, fontWeight: FontWeight.w700, color: color)),
+      Expanded(child: Text(title, style: Vv2.t(14, 20, 700, color: color))),
     ],
   );
 }
