@@ -11,6 +11,7 @@ import '../../theme/vv2/vv2_tokens.dart';
 import '../../theme/vv2/vv_icons.dart';
 import '../../widgets/vv_buttons.dart';
 import '../../widgets/vv_sheet.dart';
+import '../../widgets/vv_snack.dart';
 
 /// Máximo de arquivos por prontuário/complemento e tamanho de cada um (as regras do Storage
 /// também limitam a 10 MB e só aceitam imagem ou PDF).
@@ -213,8 +214,8 @@ Future<void> openAnexo(BuildContext context, Map<String, dynamic> item) async {
     if (!ok && context.mounted) throw Exception('sem app para abrir');
   } catch (_) {
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Não foi possível abrir o anexo agora.')));
+      vvSnack('Erro', 'Não foi possível abrir o anexo agora.',
+          kind: VvSnackKind.error);
     }
   }
 }

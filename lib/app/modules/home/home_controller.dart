@@ -12,20 +12,9 @@ import '../../services/password_reset_service.dart';
 import 'service_sheet.dart' show ServiceInput;
 import '../../widgets/permission_help.dart';
 import 'package:flutter/services.dart' show PlatformException;
-import 'package:flutter/material.dart'
-    show
-      BoxDecoration,
-      BoxShadow,
-      BoxShape,
-      Color,
-      Colors,
-      Container,
-      EdgeInsets,
-      Icon,
-      IconData,
-      Icons,
-      Offset;
+import 'package:flutter/material.dart' show Color, IconData, Icons;
 import 'package:get/get.dart';
+import '../../widgets/vv_snack.dart';
 
 class HomeController extends GetxController {
   final _auth = FirebaseAuth.instance;
@@ -1101,33 +1090,13 @@ class HomeController extends GetxController {
     required IconData icon,
     required Color color,
   }) {
-    Get.snackbar(
-      title,
-      message,
-      snackPosition: SnackPosition.TOP,
-      backgroundColor: Colors.white,
-      colorText: const Color(0xFF111827),
-      margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-      borderRadius: 14,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      duration: const Duration(seconds: 3),
-      icon: Container(
-        width: 36,
-        height: 36,
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.12),
-          shape: BoxShape.circle,
-        ),
-        child: Icon(icon, color: color, size: 20),
-      ),
-      boxShadows: [
-        BoxShadow(
-          color: Colors.black.withValues(alpha: 0.08),
-          blurRadius: 16,
-          offset: const Offset(0, 4),
-        ),
-      ],
-    );
+    final v = color.toARGB32();
+    vvSnack(title, message,
+        kind: v == 0xFF22C55E || v == 0xFF10B981
+            ? VvSnackKind.success
+            : v == 0xFFEF4444 || v == 0xFFEA4335
+                ? VvSnackKind.error
+                : VvSnackKind.attention);
   }
 
   Future<void> completeAppointment(String id) async {
@@ -1197,12 +1166,9 @@ class HomeController extends GetxController {
       Get.offAllNamed(Routes.login);
       return true;
     } catch (e) {
-      Get.snackbar(
-        'Erro ao encerrar conta',
-        e.toString().replaceFirst('Exception: ', ''),
-        snackPosition: SnackPosition.TOP,
-        duration: const Duration(seconds: 6),
-      );
+      vvSnack('Erro ao encerrar conta',
+          e.toString().replaceFirst('Exception: ', ''),
+          kind: VvSnackKind.error, duration: const Duration(seconds: 6));
       return false;
     } finally {
       isDeletingAccount.value = false;

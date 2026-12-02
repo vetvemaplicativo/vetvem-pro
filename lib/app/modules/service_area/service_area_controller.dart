@@ -5,7 +5,8 @@ import 'package:get/get.dart';
 
 import '../../data/models/service_area_model.dart';
 import '../../services/ibge_service.dart';
-import '../../theme/app_theme.dart';
+import '../../widgets/vv_sheet.dart';
+import '../../widgets/vv_snack.dart';
 
 class ServiceAreaController extends GetxController {
   final _ibge = Get.find<IbgeService>();
@@ -83,25 +84,17 @@ class ServiceAreaController extends GetxController {
   Future<void> selectUf(String uf) async {
     if (uf == selectedUf.value) return;
     if (selectedCities.isNotEmpty) {
-      final confirmed = await Get.dialog<bool>(
-        AlertDialog(
-          title: const Text('Trocar de estado?'),
-          content: const Text(
-              'As cidades e bairros já selecionados serão removidos.'),
-          actions: [
-            TextButton(
-              onPressed: () => Get.back(result: false),
-              child: const Text('Cancelar'),
-            ),
-            TextButton(
-              onPressed: () => Get.back(result: true),
-              child: const Text('Trocar',
-                  style: TextStyle(color: AppColors.error)),
-            ),
-          ],
-        ),
+      final context = Get.context;
+      if (context == null) return;
+      final confirmed = await vvConfirm(
+        context,
+        title: 'Trocar de estado?',
+        message: 'As cidades e bairros já selecionados serão removidos.',
+        confirmLabel: 'Trocar',
+        cancelLabel: 'Cancelar',
+        destructive: true,
       );
-      if (confirmed != true) return;
+      if (!confirmed) return;
       selectedCities.clear();
     }
     selectedUf.value = uf;
@@ -210,16 +203,7 @@ class ServiceAreaController extends GetxController {
         'area_atuacao_keys': area.toSearchKeys(),
       });
       Get.back();
-      Get.snackbar(
-        'Área de atuação salva',
-        area.resumo,
-        snackPosition: SnackPosition.TOP,
-        backgroundColor: AppColors.success,
-        colorText: Colors.white,
-        margin: const EdgeInsets.all(16),
-        borderRadius: 12,
-        icon: const Icon(Icons.check_circle_outline, color: Colors.white),
-      );
+      vvSnack('Área de atuação salva', area.resumo, kind: VvSnackKind.success);
     } catch (_) {
       _showError('Não foi possível salvar. Verifique sua conexão '
           'e tente novamente.');
@@ -228,19 +212,8 @@ class ServiceAreaController extends GetxController {
     }
   }
 
-  void _showError(String message) {
-    Get.snackbar(
-      'Atenção',
-      message,
-      snackPosition: SnackPosition.TOP,
-      backgroundColor: AppColors.error,
-      colorText: Colors.white,
-      margin: const EdgeInsets.all(16),
-      borderRadius: 12,
-      duration: const Duration(seconds: 3),
-      icon: const Icon(Icons.error_outline, color: Colors.white),
-    );
-  }
+  void _showError(String message) =>
+      vvSnack('Atenção', message, kind: VvSnackKind.error);
 
   @override
   void onClose() {

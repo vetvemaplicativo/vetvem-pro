@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
+import '../theme/vv2/vv2_tokens.dart';
+import '../theme/vv2/vv_icons.dart';
 
 class OfflineBanner extends StatefulWidget {
   final Widget child;
@@ -73,21 +75,17 @@ class _OfflineBannerState extends State<OfflineBanner>
                   padding: const EdgeInsets.symmetric(
                       horizontal: 16, vertical: 10),
                   decoration: const BoxDecoration(
-                    color: Color(0xFFEF4444),
+                    color: Color(0xFF9B2424),
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.wifi_off_rounded,
-                          color: Colors.white, size: 18),
+                      const VvIcon(VvFn.offline,
+                          color: Colors.white, size: 20),
                       const SizedBox(width: 10),
-                      const Expanded(
+                      Expanded(
                         child: Text(
                           'Sem conexão — verifique sua internet',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w500,
-                          ),
+                          style: Vv2.t(14, 20, 600, color: Colors.white),
                         ),
                       ),
                     ],

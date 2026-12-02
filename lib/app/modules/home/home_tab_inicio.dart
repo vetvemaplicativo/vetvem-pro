@@ -382,11 +382,11 @@ class _EmptyDay extends StatelessWidget {
         child: Column(
           children: [
             Icon(Icons.calendar_today_outlined,
-                size: 40, color: AppColors.textLight),
+                size: 40, color: Vv2.outline),
             SizedBox(height: 10),
             Text('Nenhum próximo atendimento',
                 style: TextStyle(
-                    color: AppColors.textMedium, fontSize: 14)),
+                    color: Vv2.textSecondary, fontSize: 14)),
           ],
         ),
       ),

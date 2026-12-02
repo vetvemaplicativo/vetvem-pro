@@ -3,6 +3,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../theme/vv2/vv2_tokens.dart';
+import '../theme/vv2/vv_icons.dart';
+import 'vv_buttons.dart';
 
 /// Envolve o app inteiro (via `builder` do GetMaterialApp). Se o build
 /// instalado estiver abaixo do mínimo definido em `config/{configDocId}`
@@ -84,49 +87,36 @@ class _ForceUpdateGateState extends State<ForceUpdateGate> {
     return PopScope(
       canPop: false,
       child: Material(
-        color: const Color(0xFF102A43),
+        color: Vv2.brand,
         child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(28),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(Icons.system_update_rounded,
-                    color: Colors.white, size: 72),
-                const SizedBox(height: 24),
-                const Text(
-                  'Atualização necessária',
-                  style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  block['message']!,
-                  style: const TextStyle(
-                      color: Colors.white70, fontSize: 15, height: 1.4),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 32),
-                ElevatedButton(
-                  onPressed: block['url']!.isEmpty
-                      ? null
-                      : () => launchUrl(Uri.parse(block['url']!),
-                          mode: LaunchMode.externalApplication),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.white,
-                    foregroundColor: const Color(0xFF102A43),
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 32, vertical: 14),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12)),
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(28),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Center(
+                      child: VvIcon(VvFn.appUpdate,
+                          color: Vv2.onBrand, size: 72)),
+                  const SizedBox(height: 24),
+                  Text('Atualização necessária',
+                      style: Vv2.t(24, 32, 700, color: Vv2.onBrand),
+                      textAlign: TextAlign.center),
+                  const SizedBox(height: 12),
+                  Text(block['message']!,
+                      style: Vv2.t(16, 24, 500, color: Vv2.onBrand),
+                      textAlign: TextAlign.center),
+                  const SizedBox(height: 32),
+                  VvPillButton(
+                    label: 'Atualizar agora',
+                    kind: VvPillKind.outlined,
+                    onTap: block['url']!.isEmpty
+                        ? null
+                        : () => launchUrl(Uri.parse(block['url']!),
+                            mode: LaunchMode.externalApplication),
                   ),
-                  child: const Text('Atualizar agora',
-                      style: TextStyle(fontWeight: FontWeight.bold)),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

@@ -6,7 +6,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../routes/app_routes.dart';
-import '../../theme/app_theme.dart';
 import 'attachments_field.dart';
 import 'extras_section.dart';
 import 'home_controller.dart';
@@ -14,6 +13,7 @@ import '../../theme/vv2/vv2_tokens.dart';
 import '../../theme/vv2/vv_icons.dart';
 import '../../widgets/vv_buttons.dart';
 import '../../widgets/vv_chip.dart';
+import '../../widgets/vv_snack.dart';
 
 class AppointmentDetailView extends StatefulWidget {
   const AppointmentDetailView({super.key});
@@ -249,14 +249,14 @@ class _AppointmentDetailViewState extends State<AppointmentDetailView> {
                       width: double.infinity,
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: AppColors.primary.withValues(alpha: 0.08),
+                        color: Vv2.primary.withValues(alpha: 0.08),
                         borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
+                        border: Border.all(color: Vv2.primary.withValues(alpha: 0.3)),
                       ),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Icon(Icons.swap_horiz_rounded, color: AppColors.primary, size: 26),
+                          const Icon(Icons.swap_horiz_rounded, color: Vv2.primary, size: 26),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Column(
@@ -266,13 +266,13 @@ class _AppointmentDetailViewState extends State<AppointmentDetailView> {
                                     style: const TextStyle(
                                         fontSize: 15,
                                         fontWeight: FontWeight.w800,
-                                        color: AppColors.primary)),
+                                        color: Vv2.primary)),
                                 const SizedBox(height: 4),
                                 Text(_endBody,
                                     style: const TextStyle(
                                         fontSize: 12,
                                         height: 1.4,
-                                        color: AppColors.textMedium)),
+                                        color: Vv2.textSecondary)),
                               ],
                             ),
                           ),
@@ -343,7 +343,7 @@ class _AppointmentDetailViewState extends State<AppointmentDetailView> {
                     child: Row(
                       children: [
                         _InfoIcon(Icons.access_time_rounded,
-                            AppColors.primary),
+                            Vv2.primary),
                         const SizedBox(width: 12),
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -351,13 +351,13 @@ class _AppointmentDetailViewState extends State<AppointmentDetailView> {
                             const Text('Data e horário',
                                 style: TextStyle(
                                     fontSize: 12,
-                                    color: AppColors.textMedium)),
+                                    color: Vv2.textSecondary)),
                             Text(
                               '${_dateLabel(appt['date']?.toString() ?? '')} às ${appt['time']}',
                               style: const TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.bold,
-                                  color: AppColors.textDark),
+                                  color: Vv2.text),
                             ),
                           ],
                         ),
@@ -371,7 +371,7 @@ class _AppointmentDetailViewState extends State<AppointmentDetailView> {
                     child: Row(
                       children: [
                         _InfoIcon(Icons.medical_services_outlined,
-                            AppColors.primary),
+                            Vv2.primary),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(
@@ -380,12 +380,12 @@ class _AppointmentDetailViewState extends State<AppointmentDetailView> {
                               const Text('Serviço',
                                   style: TextStyle(
                                       fontSize: 12,
-                                      color: AppColors.textMedium)),
+                                      color: Vv2.textSecondary)),
                               Text(appt['service']!,
                                   style: const TextStyle(
                                       fontSize: 15,
                                       fontWeight: FontWeight.bold,
-                                      color: AppColors.textDark)),
+                                      color: Vv2.text)),
                             ],
                           ),
                         ),
@@ -395,13 +395,13 @@ class _AppointmentDetailViewState extends State<AppointmentDetailView> {
                             const Text('Valor',
                                 style: TextStyle(
                                     fontSize: 12,
-                                    color: AppColors.textMedium)),
+                                    color: Vv2.textSecondary)),
                             Text(
                               'R\$ ${appt['value'] ?? '--'}',
                               style: const TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.bold,
-                                  color: AppColors.primary),
+                                  color: Vv2.primary),
                             ),
                           ],
                         ),
@@ -426,12 +426,12 @@ class _AppointmentDetailViewState extends State<AppointmentDetailView> {
                             const Text('Pet',
                                 style: TextStyle(
                                     fontSize: 12,
-                                    color: AppColors.textMedium)),
+                                    color: Vv2.textSecondary)),
                             Text(appt['pet']!,
                                 style: const TextStyle(
                                     fontSize: 15,
                                     fontWeight: FontWeight.bold,
-                                    color: AppColors.textDark)),
+                                    color: Vv2.text)),
                             if ((int.tryParse(appt['petCount'] ?? '1') ?? 1) > 1)
                               Padding(
                                 padding: const EdgeInsets.only(top: 6),
@@ -441,7 +441,7 @@ class _AppointmentDetailViewState extends State<AppointmentDetailView> {
                               Text(appt['petBreed']!,
                                   style: const TextStyle(
                                       fontSize: 12,
-                                      color: AppColors.textMedium)),
+                                      color: Vv2.textSecondary)),
                           ],
                         ),
                       ],
@@ -453,7 +453,7 @@ class _AppointmentDetailViewState extends State<AppointmentDetailView> {
                   _SectionCard(
                     child: Row(
                       children: [
-                        _InfoIcon(Icons.person_outline, AppColors.textMedium),
+                        _InfoIcon(Icons.person_outline, Vv2.textSecondary),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(
@@ -462,17 +462,17 @@ class _AppointmentDetailViewState extends State<AppointmentDetailView> {
                               const Text('Tutor',
                                   style: TextStyle(
                                       fontSize: 12,
-                                      color: AppColors.textMedium)),
+                                      color: Vv2.textSecondary)),
                               Text(appt['owner']!,
                                   style: const TextStyle(
                                       fontSize: 15,
                                       fontWeight: FontWeight.bold,
-                                      color: AppColors.textDark)),
+                                      color: Vv2.text)),
                               if (appt['clientPhone'] != null)
                                 Text(appt['clientPhone']!,
                                     style: const TextStyle(
                                         fontSize: 12,
-                                        color: AppColors.textMedium)),
+                                        color: Vv2.textSecondary)),
                             ],
                           ),
                         ),
@@ -488,7 +488,7 @@ class _AppointmentDetailViewState extends State<AppointmentDetailView> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           _InfoIcon(
-                              Icons.location_on_outlined, AppColors.error),
+                              Icons.location_on_outlined, const Color(0xFF9B2424)),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Column(
@@ -497,12 +497,12 @@ class _AppointmentDetailViewState extends State<AppointmentDetailView> {
                                 const Text('Endereço de atendimento',
                                     style: TextStyle(
                                         fontSize: 12,
-                                        color: AppColors.textMedium)),
+                                        color: Vv2.textSecondary)),
                                 Text(appt['address']!,
                                     style: const TextStyle(
                                         fontSize: 13,
                                         fontWeight: FontWeight.w600,
-                                        color: AppColors.textDark)),
+                                        color: Vv2.text)),
                               ],
                             ),
                           ),
@@ -527,12 +527,12 @@ class _AppointmentDetailViewState extends State<AppointmentDetailView> {
                                 const Text('Observações do tutor',
                                     style: TextStyle(
                                         fontSize: 12,
-                                        color: AppColors.textMedium)),
+                                        color: Vv2.textSecondary)),
                                 Text(appt['notes']!,
                                     style: const TextStyle(
                                         fontSize: 13,
                                         fontWeight: FontWeight.w600,
-                                        color: AppColors.textDark)),
+                                        color: Vv2.text)),
                               ],
                             ),
                           ),
@@ -616,12 +616,12 @@ class _AppointmentDetailViewState extends State<AppointmentDetailView> {
                                 const Text('Pagamento',
                                     style: TextStyle(
                                         fontSize: 12,
-                                        color: AppColors.textMedium)),
+                                        color: Vv2.textSecondary)),
                                 Text(paymentLabel,
                                     style: const TextStyle(
                                         fontSize: 13,
                                         fontWeight: FontWeight.w600,
-                                        color: AppColors.textDark)),
+                                        color: Vv2.text)),
                                 if (subLabel != null)
                                   Text(subLabel,
                                       style: TextStyle(
@@ -793,16 +793,9 @@ class _AppointmentDetailViewState extends State<AppointmentDetailView> {
       if (mounted) setState(() => appt['status'] = 'confirmed');
     } catch (_) {
       if (mounted) {
-        Get.snackbar(
-          'Não foi possível confirmar',
-          'Verifique sua conexão e tente novamente.',
-          snackPosition: SnackPosition.TOP,
-          backgroundColor: AppColors.error,
-          colorText: Colors.white,
-          margin: const EdgeInsets.all(16),
-          borderRadius: 12,
-          duration: const Duration(seconds: 4),
-        );
+        vvSnack('Não foi possível confirmar',
+            'Verifique sua conexão e tente novamente.',
+            kind: VvSnackKind.error, duration: const Duration(seconds: 4));
       }
     } finally {
       if (mounted) setState(() => _confirming = false);
@@ -921,8 +914,7 @@ class _AppointmentDetailViewState extends State<AppointmentDetailView> {
                                           'Próxima dose: ${v['proximaDose']}',
                                           style: const TextStyle(
                                               fontSize: 12,
-                                              color: AppColors
-                                                  .textMedium)),
+                                              color: Vv2.textSecondary)),
                                   ],
                                 ),
                               ),
@@ -1176,23 +1168,23 @@ class _MultiPets extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 2),
             child: Text(
               '• ${p['name'] ?? ''} · ${species(p['species'])}${(p['age'] ?? '').toString().isNotEmpty ? ' · ${p['age']}' : ''}',
-              style: const TextStyle(fontSize: 12, color: AppColors.textMedium),
+              style: const TextStyle(fontSize: 12, color: Vv2.textSecondary),
             ),
           ),
         if (pets.length < count)
           Text('+ ${count - pets.length} sem cadastro (só quantidade)',
-              style: const TextStyle(fontSize: 12, color: AppColors.textMedium)),
+              style: const TextStyle(fontSize: 12, color: Vv2.textSecondary)),
         if (perService.isNotEmpty) ...[
           const SizedBox(height: 10),
           const Text('Quem faz cada serviço',
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.textDark)),
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Vv2.text)),
           const SizedBox(height: 4),
           for (final sv in perService)
             Padding(
               padding: const EdgeInsets.only(bottom: 3),
               child: Text(
                 '• ${sv['name'] ?? ''}: ${((sv['pets'] as List?) ?? const []).map((x) => x.toString()).join(', ')}',
-                style: const TextStyle(fontSize: 12, color: AppColors.textMedium),
+                style: const TextStyle(fontSize: 12, color: Vv2.textSecondary),
               ),
             ),
         ],

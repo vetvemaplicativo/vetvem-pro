@@ -8,7 +8,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../routes/app_routes.dart';
 import '../../services/taxonomy_service.dart';
-import '../../theme/app_theme.dart';
 import '../../widgets/shimmer.dart';
 import '../../widgets/vv_chip.dart';
 import '../../widgets/vv_buttons.dart';

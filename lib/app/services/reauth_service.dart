@@ -7,6 +7,10 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
+import '../widgets/vv_buttons.dart';
+import '../widgets/vv_page.dart';
+import '../widgets/vv_sheet.dart';
+import '../widgets/vv_snack.dart';
 
 /// Confirma a identidade de quem está logado antes de ações sensíveis
 /// (ex.: trocar a chave PIX). E-mail/senha pede a senha; Google/Apple
@@ -52,13 +56,9 @@ class ReauthService {
       return false;
     } on FirebaseAuthException catch (e) {
       final wrong = e.code == 'wrong-password' || e.code == 'invalid-credential';
-      Get.snackbar(
-        'Não foi possível confirmar',
-        wrong ? 'Senha incorreta.' : 'Tente novamente.',
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: const Color(0xFFEF4444),
-        colorText: Colors.white,
-      );
+      vvSnack('Não foi possível confirmar',
+          wrong ? 'Senha incorreta.' : 'Tente novamente.',
+          kind: VvSnackKind.error);
       return false;
     } catch (_) {
       return false;
@@ -71,32 +71,40 @@ class ReauthService {
     return List.generate(length, (_) => chars[r.nextInt(chars.length)]).join();
   }
 
-  static Future<String?> _askPassword() {
+  static Future<String?> _askPassword() async {
+    final context = Get.context;
+    if (context == null) return null;
     final ctrl = TextEditingController();
-    return Get.dialog<String>(
-      AlertDialog(
-        title: const Text('Confirme sua senha'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
+    return showVvSheet<String>(
+      context,
+      (ctx) => Theme(
+        data: vvScreenTheme(ctx),
+        child: VvSheet(
+          title: 'Confirme sua senha',
+          subtitle: 'Por segurança, digite sua senha para alterar a chave PIX.',
+          actions: [
+            VvPillButton(
+              label: 'Confirmar',
+              onTap: () => Navigator.of(ctx).pop(ctrl.text),
+            ),
+            VvPillButton(
+              label: 'Cancelar',
+              kind: VvPillKind.outlined,
+              onTap: () => Navigator.of(ctx).pop(),
+            ),
+          ],
           children: [
-            const Text(
-                'Por segurança, digite sua senha para alterar a chave PIX.'),
-            const SizedBox(height: 12),
-            TextField(
-              controller: ctrl,
-              obscureText: true,
-              autofocus: true,
-              decoration: const InputDecoration(labelText: 'Senha'),
+            Material(
+              type: MaterialType.transparency,
+              child: TextField(
+                controller: ctrl,
+                obscureText: true,
+                autofocus: true,
+                decoration: const InputDecoration(hintText: 'Senha'),
+              ),
             ),
           ],
         ),
-        actions: [
-          TextButton(
-              onPressed: () => Get.back(), child: const Text('Cancelar')),
-          TextButton(
-              onPressed: () => Get.back(result: ctrl.text),
-              child: const Text('Confirmar')),
-        ],
       ),
     );
   }
