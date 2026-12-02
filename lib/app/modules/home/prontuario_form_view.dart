@@ -391,10 +391,14 @@ class _ProntuarioFormViewState extends State<ProntuarioFormView> {
 
       final prontuarioData = {
         'peso': _pesoCtrl.text.trim(),
+        // Itens adicionados e deixados em branco não são gravados.
         'vacinas': _vacinas
+            .where((v) => '${v.nome}${v.proximaDose}'.trim().isNotEmpty)
             .map((v) => {'nome': v.nome, 'proximaDose': v.proximaDose})
             .toList(),
         'medicamentos': _medicamentos
+            .where((m) =>
+                '${m.nome}${m.dosagem}${m.frequencia}${m.duracao}'.trim().isNotEmpty)
             .map((m) => {
                   'nome': m.nome,
                   'dosagem': m.dosagem,
