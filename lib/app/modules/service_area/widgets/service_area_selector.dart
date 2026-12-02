@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../../theme/app_theme.dart';
+import '../../../theme/vv2/vv2_tokens.dart';
+import '../../../widgets/vv_buttons.dart';
+import '../../../widgets/vv_page.dart';
+import '../../../widgets/vv_snack.dart';
 import '../../../utils/brazilian_states.dart';
 import '../service_area_controller.dart';
 
@@ -38,7 +41,7 @@ class ServiceAreaSelector extends GetView<ServiceAreaController> {
                 Text(
                   'Para cada cidade, digite os bairros onde você atende '
                   'ou marque "Atendo a cidade toda".',
-                  style: Get.textTheme.bodyMedium,
+                  style: Vv2.bodyMedium,
                 ),
                 const SizedBox(height: 12),
                 ...controller.selectedCities
@@ -54,9 +57,9 @@ class ServiceAreaSelector extends GetView<ServiceAreaController> {
   Widget _sectionTitle(String text) => Text(
         text,
         style: const TextStyle(
-          fontSize: 15,
+          fontSize: 16,
           fontWeight: FontWeight.bold,
-          color: AppColors.textDark,
+          color: Vv2.text,
         ),
       );
 
@@ -69,7 +72,7 @@ class ServiceAreaSelector extends GetView<ServiceAreaController> {
           .firstWhereOrNull((s) => s.sigla == uf);
       return InkWell(
         onTap: () => _showUfPicker(context),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(Vv2.rControl),
         child: InputDecorator(
           decoration: const InputDecoration(
             hintText: 'Toque para escolher o estado',
@@ -77,8 +80,8 @@ class ServiceAreaSelector extends GetView<ServiceAreaController> {
           ),
           child: Text(
             state != null ? '${state.nome} (${state.sigla})' : 'Escolher estado',
-            style: Get.textTheme.bodyLarge?.copyWith(
-              color: state != null ? AppColors.textDark : AppColors.textLight,
+            style: Vv2.bodyLarge.copyWith(
+              color: state != null ? Vv2.text : Vv2.outline,
             ),
           ),
         ),
@@ -100,7 +103,7 @@ class ServiceAreaSelector extends GetView<ServiceAreaController> {
               return ListTile(
                 title: Text('${state.nome} (${state.sigla})'),
                 trailing: selected
-                    ? const Icon(Icons.check_circle, color: AppColors.primary)
+                    ? const Icon(Icons.check_circle, color: Vv2.primary)
                     : null,
                 onTap: () {
                   Get.back();
@@ -125,7 +128,7 @@ class ServiceAreaSelector extends GetView<ServiceAreaController> {
           child: Center(
             child: Column(
               children: [
-                CircularProgressIndicator(color: AppColors.primary),
+                CircularProgressIndicator(color: Vv2.primary),
                 SizedBox(height: 12),
                 Text('Carregando cidades…'),
               ],
@@ -139,7 +142,7 @@ class ServiceAreaSelector extends GetView<ServiceAreaController> {
             Text(
               'Não foi possível carregar as cidades. '
               'Verifique sua conexão.',
-              style: Get.textTheme.bodyMedium,
+              style: Vv2.bodyMedium,
             ),
             const SizedBox(height: 12),
             OutlinedButton.icon(
@@ -164,8 +167,8 @@ class ServiceAreaSelector extends GetView<ServiceAreaController> {
                           label: Text(c.nome),
                           deleteIcon: const Icon(Icons.close, size: 18),
                           onDeleted: () => controller.removeCity(c.ibgeId),
-                          backgroundColor: AppColors.primary.withValues(alpha: 0.1),
-                          labelStyle: const TextStyle(color: AppColors.primaryDark),
+                          backgroundColor: Vv2.primaryContainer,
+                          labelStyle: const TextStyle(color: Vv2.onPrimaryContainer),
                           side: BorderSide.none,
                         ))
                     .toList(),
@@ -217,7 +220,7 @@ class ServiceAreaSelector extends GetView<ServiceAreaController> {
                     final city = cities[i];
                     return Obx(() => CheckboxListTile(
                           value: controller.isCitySelected(city.id),
-                          activeColor: AppColors.primary,
+                          activeColor: Vv2.primary,
                           title: Text(city.nome),
                           onChanged: (_) => controller.toggleCity(city),
                         ));
@@ -227,9 +230,9 @@ class ServiceAreaSelector extends GetView<ServiceAreaController> {
             ),
             Padding(
               padding: const EdgeInsets.all(16),
-              child: ElevatedButton(
-                onPressed: Get.back,
-                child: const Text('Concluir'),
+              child: SizedBox(
+                width: double.infinity,
+                child: VvPillButton(label: 'Concluir', onTap: () => Get.back()),
               ),
             ),
           ],
@@ -240,26 +243,46 @@ class ServiceAreaSelector extends GetView<ServiceAreaController> {
   }
 
   Widget _sheetContainer({required String title, required Widget child}) {
-    return Container(
-      constraints: BoxConstraints(maxHeight: Get.height * 0.75),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Text(title,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textDark,
-                )),
+    return Theme(
+      data: vvScreenTheme(Get.context!),
+      child: Container(
+        constraints: BoxConstraints(maxHeight: Get.height * 0.75),
+        decoration: const BoxDecoration(
+          borderRadius:
+              BorderRadius.vertical(top: Radius.circular(Vv2.rOverlay)),
+        ),
+        child: Material(
+          color: Vv2.surface,
+          borderRadius: const BorderRadius.vertical(
+              top: Radius.circular(Vv2.rOverlay)),
+          clipBehavior: Clip.antiAlias,
+          child: DefaultTextStyle.merge(
+            style: const TextStyle(fontFamily: Vv2.fontFamily),
+            child: SafeArea(
+              top: false,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const SizedBox(height: 10),
+                  Container(
+                    width: 32,
+                    height: 4,
+                    decoration: BoxDecoration(
+                        color: Vv2.brand,
+                        borderRadius: BorderRadius.circular(2)),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Text(title,
+                        textAlign: TextAlign.center,
+                        style: Vv2.t(20, 26, 700)),
+                  ),
+                  Flexible(child: child),
+                ],
+              ),
+            ),
           ),
-          Flexible(child: child),
-        ],
+        ),
       ),
     );
   }
@@ -291,16 +314,8 @@ class _CityCardState extends State<_CityCard> {
     final error =
         _controller.addBairro(widget.ibgeId, _bairroController.text);
     if (error != null) {
-      Get.snackbar(
-        'Atenção',
-        error,
-        snackPosition: SnackPosition.TOP,
-        backgroundColor: AppColors.warning,
-        colorText: Colors.white,
-        margin: const EdgeInsets.all(16),
-        borderRadius: 12,
-        duration: const Duration(seconds: 2),
-      );
+      vvSnack('Atenção', error,
+          kind: VvSnackKind.attention, duration: const Duration(seconds: 2));
       return;
     }
     _bairroController.clear();
@@ -313,9 +328,12 @@ class _CityCardState extends State<_CityCard> {
       final city = _controller.selectedCities
           .firstWhereOrNull((c) => c.ibgeId == widget.ibgeId);
       if (city == null) return const SizedBox.shrink();
-      return Card(
+      return Container(
         margin: const EdgeInsets.only(bottom: 12),
-        child: Padding(
+        decoration: vvCard(),
+        child: Material(
+          type: MaterialType.transparency,
+          child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -323,19 +341,19 @@ class _CityCardState extends State<_CityCard> {
               Row(
                 children: [
                   const Icon(Icons.location_city,
-                      color: AppColors.primary, size: 20),
+                      color: Vv2.primary, size: 20),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(city.nome,
                         style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
-                          color: AppColors.textDark,
+                          color: Vv2.text,
                         )),
                   ),
                   IconButton(
                     icon: const Icon(Icons.delete_outline,
-                        color: AppColors.textLight),
+                        color: Vv2.outline),
                     tooltip: 'Remover cidade',
                     onPressed: () => _controller.removeCity(city.ibgeId),
                   ),
@@ -345,8 +363,8 @@ class _CityCardState extends State<_CityCard> {
                 contentPadding: EdgeInsets.zero,
                 title: const Text('Atendo a cidade toda',
                     style: TextStyle(
-                        fontSize: 14, color: AppColors.textDark)),
-                activeThumbColor: AppColors.primary,
+                        fontSize: 14, color: Vv2.text)),
+                activeThumbColor: Vv2.primary,
                 value: city.atendeCidadeToda,
                 onChanged: (v) =>
                     _controller.toggleCidadeToda(city.ibgeId, v),
@@ -365,9 +383,9 @@ class _CityCardState extends State<_CityCard> {
                                 onDeleted: () =>
                                     _controller.removeBairro(city.ibgeId, b),
                                 backgroundColor:
-                                    AppColors.primary.withValues(alpha: 0.1),
+                                    Vv2.primaryContainer,
                                 labelStyle: const TextStyle(
-                                    color: AppColors.primaryDark),
+                                    color: Vv2.onPrimaryContainer),
                                 side: BorderSide.none,
                               ))
                           .toList(),
@@ -393,7 +411,7 @@ class _CityCardState extends State<_CityCard> {
                       height: 48,
                       child: IconButton.filled(
                         style: IconButton.styleFrom(
-                          backgroundColor: AppColors.primary,
+                          backgroundColor: Vv2.primary,
                           foregroundColor: Colors.white,
                         ),
                         icon: const Icon(Icons.add),
@@ -406,6 +424,7 @@ class _CityCardState extends State<_CityCard> {
               ],
             ],
           ),
+        ),
         ),
       );
     });

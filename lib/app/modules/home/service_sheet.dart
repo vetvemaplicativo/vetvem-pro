@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../../theme/app_theme.dart';
+import '../../theme/vv2/vv2_tokens.dart';
+import '../../widgets/vv_buttons.dart';
+import '../../widgets/vv_page.dart';
+import '../../widgets/vv_sheet.dart';
+import '../../widgets/vv_snack.dart';
 import 'home_controller.dart';
 
 /// Dados de um serviço vindos do formulário (valores em texto, como o app guarda).
@@ -140,205 +144,171 @@ class _ServiceSheetState extends State<ServiceSheet> {
 
   InputDecoration _dec(String hint) => InputDecoration(
         hintText: hint,
-        prefixIcon: const Icon(Icons.attach_money,
-            size: 20, color: AppColors.textLight),
+        prefixIcon:
+            const Icon(Icons.attach_money, size: 20, color: Vv2.outline),
       );
 
   Widget _hint(String text) => Container(
         width: double.infinity,
-        margin: const EdgeInsets.only(top: 8, bottom: 4),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: AppColors.primary.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(12),
+          color: Vv2.primaryContainer,
+          borderRadius: BorderRadius.circular(Vv2.rControl),
         ),
         child: Text(text,
-            style: const TextStyle(
-                fontSize: 11, height: 1.4, color: AppColors.textMedium)),
+            style: Vv2.t(13, 18, 400, color: Vv2.onPrimaryContainer)),
+      );
+
+  Widget _switch(String title, String subtitle, bool value,
+          ValueChanged<bool> onChanged) =>
+      SwitchListTile(
+        contentPadding: EdgeInsets.zero,
+        value: value,
+        activeThumbColor: Vv2.primary,
+        onChanged: onChanged,
+        title: Text(title, style: Vv2.t(15, 20, 600)),
+        subtitle: Text(subtitle,
+            style: Vv2.t(13, 18, 400, color: Vv2.textSecondary)),
+      );
+
+  Widget _unitField() => Container(
+        constraints: const BoxConstraints(minHeight: Vv2.fieldMin),
+        decoration: BoxDecoration(
+          color: Vv2.surface,
+          borderRadius: BorderRadius.circular(Vv2.rControl),
+          border: Border.all(color: Vv2.divider),
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        child: DropdownButtonHideUnderline(
+          child: DropdownButton<String>(
+            value: _unit,
+            isExpanded: true,
+            itemHeight: null,
+            style: Vv2.t(15, 20, 400),
+            items: _units
+                .map((u) => DropdownMenuItem(value: u, child: Text(u)))
+                .toList(),
+            onChanged: (v) => setState(() => _unit = v ?? 'consulta'),
+          ),
+        ),
       );
 
   @override
   Widget build(BuildContext context) {
     final editing = widget.initial != null;
-    return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-      child: Container(
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-        ),
-        padding: const EdgeInsets.all(24),
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(editing ? 'Editar serviço' : 'Novo serviço',
-                  style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textDark)),
-              const SizedBox(height: 16),
-              TextField(
-                controller: _name,
-                decoration: const InputDecoration(
-                    hintText: 'Nome do serviço',
-                    prefixIcon: Icon(Icons.medical_services_outlined,
-                        size: 20, color: AppColors.textLight)),
-              ),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _price,
-                      keyboardType:
-                          const TextInputType.numberWithOptions(decimal: true),
-                      onChanged: (_) => setState(() {}),
-                      decoration: _dec('Preço (R\$)'),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: const Color(0xFFE5E7EB)),
-                      ),
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      child: DropdownButtonHideUnderline(
-                        child: DropdownButton<String>(
-                          value: _unit,
-                          isExpanded: true,
-                          style: const TextStyle(
-                              fontSize: 13,
-                              color: AppColors.textDark,
-                              fontFamily: 'Poppins'),
-                          items: _units
-                              .map((u) =>
-                                  DropdownMenuItem(value: u, child: Text(u)))
-                              .toList(),
-                          onChanged: (v) =>
-                              setState(() => _unit = v ?? 'consulta'),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
+    final big = MediaQuery.textScalerOf(context).scale(14) > 16.5;
+    final price = TextField(
+      controller: _price,
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      onChanged: (_) => setState(() {}),
+      decoration: _dec('Preço (R\$)'),
+    );
+    return Theme(
+      data: vvScreenTheme(context),
+      child: VvSheet(
+        title: editing ? 'Editar serviço' : 'Novo serviço',
+        actions: [VvPillButton(label: 'Salvar serviço', onTap: _save)],
+        children: [
+          TextField(
+            controller: _name,
+            decoration: const InputDecoration(
+                hintText: 'Nome do serviço',
+                prefixIcon: Icon(Icons.medical_services_outlined,
+                    size: 20, color: Vv2.outline)),
+          ),
+          if (big) ...[
+            price,
+            _unitField(),
+          ] else
+            Row(
+              children: [
+                Expanded(child: price),
+                const SizedBox(width: 10),
+                Expanded(child: _unitField()),
+              ],
+            ),
 
-              // ── Desconto nos animais adicionais ─────────────────────────
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                value: _perAnimal,
-                activeThumbColor: AppColors.primary,
-                onChanged: (v) => setState(() => _perAnimal = v),
-                title: const Text('Dar desconto nos animais adicionais',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                subtitle: const Text(
-                  'Por padrão, cada animal paga o preço cheio do serviço. Ative para cobrar menos a partir do 2º animal.',
-                  style: TextStyle(fontSize: 12, color: AppColors.textMedium),
-                ),
-              ),
-              if (_perAnimal)
-                TextField(
-                  controller: _extra,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
-                  onChanged: (_) => setState(() {}),
-                  decoration: _dec('Valor de cada animal adicional (R\$)'),
-                ),
+          // ── Desconto nos animais adicionais ─────────────────────
+          _switch(
+            'Dar desconto nos animais adicionais',
+            'Por padrão, cada animal paga o preço cheio do serviço. Ative para cobrar menos a partir do 2º animal.',
+            _perAnimal,
+            (v) => setState(() => _perAnimal = v),
+          ),
+          if (_perAnimal)
+            TextField(
+              controller: _extra,
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
+              onChanged: (_) => setState(() {}),
+              decoration: _dec('Valor de cada animal adicional (R\$)'),
+            ),
 
-              // ── Taxa de deslocamento ────────────────────────────────────
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                value: _travelOn,
-                activeThumbColor: AppColors.primary,
-                onChanged: (v) => setState(() => _travelOn = v),
-                title: const Text('Cobrar taxa de deslocamento',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                subtitle: Text(
-                  _byKm
-                      ? 'Soma ao serviço o deslocamento calculado pela distância até o tutor.'
-                      : 'Soma ao serviço um valor para o seu deslocamento até o tutor.',
-                  style: const TextStyle(fontSize: 12, color: AppColors.textMedium),
-                ),
+          // ── Taxa de deslocamento ────────────────────────────────
+          _switch(
+            'Cobrar taxa de deslocamento',
+            _byKm
+                ? 'Soma ao serviço o deslocamento calculado pela distância até o tutor.'
+                : 'Soma ao serviço um valor para o seu deslocamento até o tutor.',
+            _travelOn,
+            (v) => setState(() => _travelOn = v),
+          ),
+          if (_travelOn && !_byKm) ...[
+            TextField(
+              controller: _travel,
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
+              onChanged: (_) => setState(() {}),
+              decoration: _dec('Valor da taxa de deslocamento (R\$)'),
+            ),
+            _hint(
+              'Cobrado uma vez por visita, mesmo com vários animais. '
+              'O tutor vê a taxa separada do serviço, e a comissão do VetVem incide sobre o valor total.',
+            ),
+          ],
+
+          // ── Orientações ao tutor ────────────────────────────────
+          _switch(
+            'Orientar o tutor antes da consulta',
+            'Aparece para o tutor antes de pagar e é enviado quando você confirmar o pedido (ex.: jejum, medicamentos).',
+            _instructionsOn,
+            (v) => setState(() => _instructionsOn = v),
+          ),
+          if (_instructionsOn)
+            TextField(
+              controller: _instructions,
+              maxLength: _maxInstructions,
+              maxLines: 4,
+              minLines: 3,
+              onChanged: (_) => setState(() {}),
+              decoration: const InputDecoration(
+                hintText:
+                    'Ex.: Mantenha o animal em jejum de 6 horas antes do exame. Água à vontade.',
               ),
-              if (_travelOn && !_byKm) ...[
-                TextField(
-                  controller: _travel,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
-                  onChanged: (_) => setState(() {}),
-                  decoration: _dec('Valor da taxa de deslocamento (R\$)'),
-                ),
-                _hint(
-                  'Cobrado uma vez por visita, mesmo com vários animais. '
-                  'O tutor vê a taxa separada do serviço, e a comissão do VetVem incide sobre o valor total.',
+            ),
+
+          // ── Exemplo ─────────────────────────────────────────────
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: Vv2.primaryContainer,
+              borderRadius: BorderRadius.circular(Vv2.rControl),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(_example, style: Vv2.t(14, 20, 600)),
+                const SizedBox(height: 6),
+                Text(
+                  'O tutor pode incluir vários animais no mesmo pedido. '
+                  'Acima de 10 animais, o app sugere ao tutor pedir um orçamento.',
+                  style: Vv2.t(13, 18, 400, color: Vv2.textSecondary),
                 ),
               ],
-
-              // ── Orientações ao tutor ────────────────────────────────────
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                value: _instructionsOn,
-                activeThumbColor: AppColors.primary,
-                onChanged: (v) => setState(() => _instructionsOn = v),
-                title: const Text('Orientar o tutor antes da consulta',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                subtitle: const Text(
-                  'Aparece para o tutor antes de pagar e é enviado quando você confirmar o pedido (ex.: jejum, medicamentos).',
-                  style: TextStyle(fontSize: 12, color: AppColors.textMedium),
-                ),
-              ),
-              if (_instructionsOn)
-                TextField(
-                  controller: _instructions,
-                  maxLength: _maxInstructions,
-                  maxLines: 4,
-                  minLines: 3,
-                  onChanged: (_) => setState(() {}),
-                  decoration: const InputDecoration(
-                    hintText:
-                        'Ex.: Mantenha o animal em jejum de 6 horas antes do exame. Água à vontade.',
-                  ),
-                ),
-
-              // ── Exemplo ─────────────────────────────────────────────────
-              Container(
-                width: double.infinity,
-                margin: const EdgeInsets.only(top: 6),
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(_example,
-                        style: const TextStyle(
-                            fontSize: 12, fontWeight: FontWeight.w600)),
-                    const SizedBox(height: 6),
-                    const Text(
-                      'O tutor pode incluir vários animais no mesmo pedido. '
-                      'Acima de 10 animais, o app sugere ao tutor pedir um orçamento.',
-                      style: TextStyle(
-                          fontSize: 11, height: 1.4, color: AppColors.textMedium),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
-              ElevatedButton(
-                onPressed: _save,
-                child: const Text('Salvar serviço'),
-              ),
-            ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -347,7 +317,7 @@ class _ServiceSheetState extends State<ServiceSheet> {
     final name = _name.text.trim();
     final price = _price.text.trim();
     void warn(String t, String m) =>
-        Get.snackbar(t, m, snackPosition: SnackPosition.BOTTOM);
+        vvSnack(t, m, kind: VvSnackKind.attention);
     if (name.isEmpty || price.isEmpty) {
       warn('Campos obrigatórios', 'Informe o nome e o preço.');
       return;

@@ -4,11 +4,9 @@ class _ServicosTab extends StatelessWidget {
   const _ServicosTab();
 
   void _openService(BuildContext context, HomeController ctrl, {int? index}) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => ServiceSheet(
+    showVvSheet<void>(
+      context,
+      (_) => ServiceSheet(
         initial: index == null ? null : ctrl.services[index],
         onSave: (input) {
           if (index == null) {
@@ -25,48 +23,41 @@ class _ServicosTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final ctrl = Get.find<HomeController>();
     return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.primary,
-        title: const Text('Meus Serviços',
-            style: TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
-                fontFamily: 'Poppins')),
-        centerTitle: false,
-        elevation: 0,
-      ),
-      body: Obx(() => ctrl.services.isEmpty
-          ? const Center(
+      backgroundColor: Vv2.canvas,
+      body: Column(
+        children: [
+          const VvPageHeader('Meus Serviços'),
+          Expanded(
+            child: Obx(() => ctrl.services.isEmpty
+          ? Center(
               child: Text('Nenhum serviço cadastrado.',
-                  style: TextStyle(color: AppColors.textMedium)))
+                  style: Vv2.t(14, 20, 400, color: Vv2.textSecondary)))
           : ListView.separated(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.fromLTRB(
+                  Vv2.gutter, Vv2.gutter, Vv2.gutter, 96),
               itemCount: ctrl.services.length,
               separatorBuilder: (_, __) => const SizedBox(height: 10),
               itemBuilder: (context, i) {
                 final s = ctrl.services[i];
                 return InkWell(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(Vv2.rCard),
                   onTap: () => _openService(context, ctrl, index: i),
                   child: Container(
                   padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: const Color(0xFFE5E7EB)),
-                  ),
-                  child: Row(
+                  decoration: vvCard(),
+                  child: DefaultTextStyle.merge(
+                    style: const TextStyle(fontFamily: Vv2.fontFamily),
+                    child: Row(
                     children: [
                       Container(
                         width: 40,
                         height: 40,
                         decoration: BoxDecoration(
-                          color: AppColors.primary.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(10),
+                          color: Vv2.primaryContainer,
+                          borderRadius: BorderRadius.circular(Vv2.rControl),
                         ),
                         child: const Icon(Icons.medical_services_outlined,
-                            color: AppColors.primary, size: 20),
+                            color: Vv2.primary, size: 20),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -77,14 +68,14 @@ class _ServicosTab extends StatelessWidget {
                                 style: const TextStyle(
                                     fontWeight: FontWeight.w600,
                                     fontSize: 14,
-                                    color: AppColors.textDark)),
+                                    color: Vv2.text)),
                             Text(
                                 s['price'] != null && s['price']!.isNotEmpty
                                     ? 'R\$ ${s['price']} / ${s['unit']}'
                                     : s['unit'] ?? '',
                                 style: const TextStyle(
-                                    fontSize: 13,
-                                    color: AppColors.primary,
+                                    fontSize: 14,
+                                    color: Vv2.primary,
                                     fontWeight: FontWeight.w600)),
                             if ((s['price'] ?? '').isNotEmpty)
                               Padding(
@@ -95,8 +86,8 @@ class _ServicosTab extends StatelessWidget {
                                       ? '1º animal R\$ ${s['price']} · adicionais R\$ ${s['additionalPrice']}'
                                       : 'Vários animais: R\$ ${s['price']} cada',
                                   style: const TextStyle(
-                                      fontSize: 11,
-                                      color: AppColors.textMedium),
+                                      fontSize: 12,
+                                      color: Vv2.textSecondary),
                                 ),
                               ),
                             if ((s['travelFee'] ?? '').isNotEmpty)
@@ -105,7 +96,7 @@ class _ServicosTab extends StatelessWidget {
                                 child: Text(
                                   'Deslocamento: R\$ ${s['travelFee']} (fixo por visita)',
                                   style: const TextStyle(
-                                      fontSize: 11, color: AppColors.textMedium),
+                                      fontSize: 12, color: Vv2.textSecondary),
                                 ),
                               ),
                             if (s['travelByKm'] == '1')
@@ -114,7 +105,7 @@ class _ServicosTab extends StatelessWidget {
                                 child: Text(
                                   'Deslocamento: calculado por km',
                                   style: TextStyle(
-                                      fontSize: 11, color: AppColors.textMedium),
+                                      fontSize: 12, color: Vv2.textSecondary),
                                 ),
                               ),
                             if ((s['instructions'] ?? '').isNotEmpty)
@@ -123,31 +114,36 @@ class _ServicosTab extends StatelessWidget {
                                 child: Text(
                                   'Com orientações ao tutor',
                                   style: TextStyle(
-                                      fontSize: 11, color: AppColors.textMedium),
+                                      fontSize: 12, color: Vv2.textSecondary),
                                 ),
                               ),
                           ],
                         ),
                       ),
                       IconButton(
-                        icon: const Icon(Icons.delete_outline,
-                            color: AppColors.error, size: 20),
+                        tooltip: 'Excluir serviço',
+                        icon: const VvIcon(VvFn.delete,
+                            size: 20, color: Color(0xFF9B2424)),
                         onPressed: () => ctrl.removeService(i),
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(),
+                        constraints: const BoxConstraints(
+                            minWidth: Vv2.tapMin, minHeight: Vv2.tapMin),
                       ),
                     ],
+                  ),
                   ),
                   ),
                 );
               },
             )),
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openService(context, ctrl),
-        backgroundColor: AppColors.primary,
-        icon: const Icon(Icons.add, color: Colors.white),
-        label: const Text('Novo serviço',
-            style: TextStyle(color: Colors.white, fontFamily: 'Poppins')),
+        backgroundColor: Vv2.primary,
+        icon: const VvIcon(VvFn.add, size: 20, color: Vv2.onPrimary),
+        label: Text('Novo serviço',
+            style: Vv2.t(15, 20, 700, color: Vv2.onPrimary)),
       ),
     );
   }

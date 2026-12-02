@@ -8,7 +8,9 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 
-import '../../theme/app_theme.dart';
+import '../../theme/vv2/vv2_tokens.dart';
+import '../../widgets/vv_buttons.dart';
+import '../../widgets/vv_page.dart';
 import 'home_controller.dart';
 
 /// Taxa de deslocamento do profissional: fixa (definida em cada serviço) ou por
@@ -211,7 +213,7 @@ class _TravelSettingsViewState extends State<TravelSettingsView> {
             title: 'Informe o valor da taxa fixa',
             message: 'Em $n serviço(s) o deslocamento foi desligado. Ative de novo e informe o valor.',
             icon: Icons.info_outline_rounded,
-            color: AppColors.primary,
+            color: Vv2.primary,
           );
         }
         await _afterSave();
@@ -274,7 +276,7 @@ class _TravelSettingsViewState extends State<TravelSettingsView> {
         title: 'Deslocamento por km salvo',
         message: 'Os tutores já verão o valor calculado pela distância.',
         icon: Icons.check_circle_outline_rounded,
-        color: AppColors.success,
+        color: Vv2.successFg,
       );
     } catch (_) {
       _warn('Não foi possível salvar', 'Verifique sua conexão e tente novamente.');
@@ -311,14 +313,14 @@ class _TravelSettingsViewState extends State<TravelSettingsView> {
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: on ? AppColors.primary.withValues(alpha: 0.07) : Colors.white,
+          color: on ? Vv2.primaryContainer : Colors.white,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-              color: on ? AppColors.primary : const Color(0xFFE5E7EB), width: on ? 1.6 : 1),
+              color: on ? Vv2.primary : Vv2.divider, width: on ? 1.6 : 1),
         ),
         child: Row(
           children: [
-            Icon(icon, color: on ? AppColors.primary : AppColors.textMedium),
+            Icon(icon, color: on ? Vv2.primary : Vv2.textSecondary),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -326,16 +328,16 @@ class _TravelSettingsViewState extends State<TravelSettingsView> {
                 children: [
                   Text(title,
                       style: const TextStyle(
-                          fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.textDark)),
+                          fontSize: 16, fontWeight: FontWeight.w700, color: Vv2.text)),
                   const SizedBox(height: 2),
                   Text(desc,
                       style: const TextStyle(
-                          fontSize: 12, height: 1.35, color: AppColors.textMedium)),
+                          fontSize: 13, height: 1.35, color: Vv2.textSecondary)),
                 ],
               ),
             ),
             Icon(on ? Icons.radio_button_checked : Icons.radio_button_off,
-                color: on ? AppColors.primary : AppColors.textLight),
+                color: on ? Vv2.primary : Vv2.outline),
           ],
         ),
       ),
@@ -347,18 +349,18 @@ class _TravelSettingsViewState extends State<TravelSettingsView> {
         margin: const EdgeInsets.only(top: 8),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: AppColors.primary.withValues(alpha: 0.08),
+          color: Vv2.primaryContainer,
           borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, size: 16, color: AppColors.primary),
+            Icon(icon, size: 16, color: Vv2.primary),
             const SizedBox(width: 8),
             Expanded(
               child: Text(text,
                   style: const TextStyle(
-                      fontSize: 12, height: 1.4, color: AppColors.textMedium)),
+                      fontSize: 13, height: 1.4, color: Vv2.textSecondary)),
             ),
           ],
         ),
@@ -368,7 +370,7 @@ class _TravelSettingsViewState extends State<TravelSettingsView> {
         padding: const EdgeInsets.only(top: 22, bottom: 8),
         child: Text(t,
             style: const TextStyle(
-                fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.textDark)),
+                fontSize: 16, fontWeight: FontWeight.w700, color: Vv2.text)),
       );
 
   Widget _chip(String text, bool on, VoidCallback onTap) => Expanded(
@@ -376,18 +378,20 @@ class _TravelSettingsViewState extends State<TravelSettingsView> {
           onTap: onTap,
           borderRadius: BorderRadius.circular(12),
           child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 13),
+            constraints: const BoxConstraints(minHeight: Vv2.tapMin),
+            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: on ? AppColors.primary : Colors.white,
+              color: on ? Vv2.primary : Colors.white,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: on ? AppColors.primary : const Color(0xFFE5E7EB)),
+              border: Border.all(color: on ? Vv2.primary : Vv2.divider),
             ),
             child: Text(text,
+                textAlign: TextAlign.center,
                 style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: on ? Colors.white : AppColors.textDark)),
+                    color: on ? Colors.white : Vv2.text)),
           ),
         ),
       );
@@ -405,7 +409,7 @@ class _TravelSettingsViewState extends State<TravelSettingsView> {
           onChanged: _onCepChanged,
           decoration: InputDecoration(
             hintText: '00000-000',
-            prefixIcon: const Icon(Icons.pin_drop_outlined, size: 20, color: AppColors.textLight),
+            prefixIcon: const Icon(Icons.pin_drop_outlined, size: 20, color: Vv2.outline),
             suffixIcon: _lookingUp
                 ? const Padding(
                     padding: EdgeInsets.all(14),
@@ -429,11 +433,11 @@ class _TravelSettingsViewState extends State<TravelSettingsView> {
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.primary, width: 1.4),
+                  border: Border.all(color: Vv2.primary, width: 1.4),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.location_on_outlined, color: AppColors.primary),
+                    const Icon(Icons.location_on_outlined, color: Vv2.primary),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Column(
@@ -445,13 +449,13 @@ class _TravelSettingsViewState extends State<TravelSettingsView> {
                           const SizedBox(height: 2),
                           Text(_found!.subtitle,
                               style: const TextStyle(
-                                  fontSize: 12, color: AppColors.textMedium)),
+                                  fontSize: 13, color: Vv2.textSecondary)),
                           const SizedBox(height: 6),
                           const Text('Toque para confirmar',
                               style: TextStyle(
-                                  fontSize: 12,
+                                  fontSize: 13,
                                   fontWeight: FontWeight.w600,
-                                  color: AppColors.primary)),
+                                  color: Vv2.primary)),
                         ],
                       ),
                     ),
@@ -466,16 +470,16 @@ class _TravelSettingsViewState extends State<TravelSettingsView> {
             child: Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: AppColors.success.withValues(alpha: 0.1),
+                color: Vv2.successBg,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.check_circle_rounded, size: 20, color: AppColors.success),
+                  const Icon(Icons.check_circle_rounded, size: 20, color: Vv2.successFg),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(_savedLabel,
-                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                   ),
                 ],
               ),
@@ -506,37 +510,46 @@ class _TravelSettingsViewState extends State<TravelSettingsView> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Taxa de deslocamento')),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
-          : SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 120),
+    return Theme(
+      data: vvScreenTheme(context),
+      child: Scaffold(
+      backgroundColor: Vv2.canvas,
+      body: Column(
+        children: [
+          const VvPageHeader('Taxa de deslocamento', back: true),
+          Expanded(
+            child: _loading
+          ? const Center(child: CircularProgressIndicator(color: Vv2.primary))
+          : DefaultTextStyle.merge(
+              style: const TextStyle(fontFamily: Vv2.fontFamily),
+              child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(
+                  Vv2.gutter, Vv2.gutter, Vv2.gutter, 32),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text('Como você quer cobrar o deslocamento?',
                       style: TextStyle(
-                          fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textDark)),
+                          fontSize: 18, fontWeight: FontWeight.bold, color: Vv2.text)),
                   Container(
                     margin: const EdgeInsets.only(top: 14, bottom: 18),
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: AppColors.primary.withValues(alpha: 0.08),
+                      color: Vv2.primaryContainer,
                       borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: AppColors.primary.withValues(alpha: 0.18)),
+                      border: Border.all(color: Vv2.primary.withValues(alpha: 0.18)),
                     ),
                     child: const Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(Icons.info_outline_rounded, size: 20, color: AppColors.primary),
+                        Icon(Icons.info_outline_rounded, size: 20, color: Vv2.primary),
                         SizedBox(width: 10),
                         Expanded(
                           child: Text(
                             'Aqui você escolhe o seu jeito de cobrar e se ele vale para todos os '
                             'serviços. Você ainda pode ajustar cada serviço depois.',
                             style: TextStyle(
-                                fontSize: 13, height: 1.45, color: AppColors.textDark),
+                                fontSize: 14, height: 1.45, color: Vv2.text),
                           ),
                         ),
                       ],
@@ -563,7 +576,7 @@ class _TravelSettingsViewState extends State<TravelSettingsView> {
                       decoration: const InputDecoration(
                         hintText: '30,00',
                         prefixIcon:
-                            Icon(Icons.attach_money, size: 20, color: AppColors.textLight),
+                            Icon(Icons.attach_money, size: 20, color: Vv2.outline),
                       ),
                     ),
                   ],
@@ -592,7 +605,7 @@ class _TravelSettingsViewState extends State<TravelSettingsView> {
                       decoration: const InputDecoration(
                         hintText: '2,00',
                         prefixIcon:
-                            Icon(Icons.attach_money, size: 20, color: AppColors.textLight),
+                            Icon(Icons.attach_money, size: 20, color: Vv2.outline),
                       ),
                     ),
                     _note(
@@ -609,7 +622,7 @@ class _TravelSettingsViewState extends State<TravelSettingsView> {
                       decoration: const InputDecoration(
                         hintText: '30',
                         prefixIcon:
-                            Icon(Icons.social_distance_outlined, size: 20, color: AppColors.textLight),
+                            Icon(Icons.social_distance_outlined, size: 20, color: Vv2.outline),
                       ),
                     ),
                     _note('Até quantos km do seu CEP você aceita ir. Pedidos de tutores mais '
@@ -622,19 +635,20 @@ class _TravelSettingsViewState extends State<TravelSettingsView> {
                 ],
               ),
             ),
+            ),
+          ),
+        ],
+      ),
       bottomNavigationBar: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-          child: ElevatedButton(
-            onPressed: _saving || _loading ? null : _save,
-            child: _saving
-                ? const SizedBox(
-                    width: 22,
-                    height: 22,
-                    child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5))
-                : const Text('Salvar'),
+          padding: const EdgeInsets.fromLTRB(Vv2.gutter, 8, Vv2.gutter, 12),
+          child: VvPillButton(
+            label: 'Salvar',
+            loading: _saving,
+            onTap: _saving || _loading ? null : _save,
           ),
         ),
+      ),
       ),
     );
   }

@@ -6,54 +6,47 @@ class _FinanceiroTab extends GetView<HomeController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.primary,
-        title: const Text('Financeiro',
-            style: TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
-                fontFamily: 'Poppins')),
-        centerTitle: false,
-        elevation: 0,
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
+      backgroundColor: Vv2.canvas,
+      body: Column(
+        children: [
+          const VvPageHeader('Financeiro'),
+          Expanded(
+            child: DefaultTextStyle.merge(
+              style: const TextStyle(fontFamily: Vv2.fontFamily),
+              child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(
+            Vv2.gutter, Vv2.gutter, Vv2.gutter, 32),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Cards de resumo
-            Row(
-              children: [
-                Expanded(
-                    child: Obx(() => _FinCard(
+            _pair(
+              context,
+              Obx(() => _FinCard(
                           label: 'Últimos 7 dias',
                           value:
                               'R\$ ${controller.weekEarnings.value.toStringAsFixed(2).replaceAll('.', ',')}',
                           sub: '${controller.weekCount.value} atendimento${controller.weekCount.value == 1 ? '' : 's'}',
-                          color: const Color(0xFF22C55E),
+                          color: Vv2.successFg,
                           icon: Icons.trending_up_rounded,
                           onTap: () => _showWeekDetail(context),
-                        ))),
-                const SizedBox(width: 12),
-                Expanded(
-                    child: Obx(() => _FinCard(
+                        )),
+              Obx(() => _FinCard(
                           label: 'Este mês',
                           value:
                               'R\$ ${controller.monthEarnings.value.toStringAsFixed(2).replaceAll('.', ',')}',
                           sub: '${controller.monthCount.value} atendimento${controller.monthCount.value == 1 ? '' : 's'}',
-                          color: AppColors.primary,
+                          color: Vv2.primary,
                           icon: Icons.calendar_month_rounded,
                           onTap: () => _showMonthDetail(context),
-                        ))),
-              ],
+                        )),
             ),
             const SizedBox(height: 14),
             Obx(() => _FinCard(
               label: 'A receber',
               value: 'R\$ ${controller.pendingEarnings.value.toStringAsFixed(2).replaceAll('.', ',')}',
               sub: '${controller.pendingCount.value} pagamento${controller.pendingCount.value == 1 ? '' : 's'} pendente${controller.pendingCount.value == 1 ? '' : 's'}',
-              color: const Color(0xFFF59E0B),
+              color: const Color(0xFF704900),
               icon: Icons.pending_actions_rounded,
               full: true,
               onTap: () => _showPendingDetail(context),
@@ -62,7 +55,7 @@ class _FinanceiroTab extends GetView<HomeController> {
             const Center(
               child: Text(
                 'Valores líquidos — a taxa do app já está descontada',
-                style: TextStyle(fontSize: 11, color: AppColors.textLight),
+                style: TextStyle(fontSize: 12, color: Vv2.textSecondary),
               ),
             ),
 
@@ -80,9 +73,9 @@ class _FinanceiroTab extends GetView<HomeController> {
             const SizedBox(height: 24),
             const Text('Últimas transações',
                 style: TextStyle(
-                    fontSize: 15,
+                    fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.textDark)),
+                    color: Vv2.text)),
             const SizedBox(height: 12),
 
             Obx(() {
@@ -101,7 +94,7 @@ class _FinanceiroTab extends GetView<HomeController> {
                   child: Center(
                     child: Text('Nenhuma transação ainda',
                         style: TextStyle(
-                            fontSize: 13, color: AppColors.textMedium)),
+                            fontSize: 14, color: Vv2.textSecondary)),
                   ),
                 );
               }
@@ -124,15 +117,15 @@ class _FinanceiroTab extends GetView<HomeController> {
               children: [
                 const Text('Chaves PIX',
                     style: TextStyle(
-                        fontSize: 15,
+                        fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.textDark)),
+                        color: Vv2.text)),
                 TextButton.icon(
                   onPressed: () => _showPixSheet(context),
                   icon: const Icon(Icons.add, size: 16),
                   label: const Text('Adicionar'),
                   style: TextButton.styleFrom(
-                      foregroundColor: AppColors.primary),
+                      foregroundColor: Vv2.primary),
                 ),
               ],
             ),
@@ -161,7 +154,25 @@ class _FinanceiroTab extends GetView<HomeController> {
           ],
         ),
       ),
+            ),
+          ),
+        ],
+      ),
     );
+  }
+
+  Widget _pair(BuildContext context, Widget a, Widget b) {
+    if (MediaQuery.textScalerOf(context).scale(14) > 16.5) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [a, const SizedBox(height: 12), b],
+      );
+    }
+    return Row(children: [
+      Expanded(child: a),
+      const SizedBox(width: 12),
+      Expanded(child: b),
+    ]);
   }
 
   String _fmtMoney(double v) {
@@ -228,7 +239,7 @@ class _FinanceiroTab extends GetView<HomeController> {
       title: 'Últimos 7 dias',
       total: _fmtMoney(total),
       subtitle: '$count atendimento${count == 1 ? '' : 's'} nos últimos 7 dias',
-      color: const Color(0xFF22C55E),
+      color: Vv2.successFg,
       icon: Icons.trending_up_rounded,
       items: _txToItems(txs),
       breakdown: _buildBreakdown(txs, total),
@@ -246,7 +257,7 @@ class _FinanceiroTab extends GetView<HomeController> {
       title: 'Este mês',
       total: _fmtMoney(total),
       subtitle: '$count atendimento${count == 1 ? '' : 's'} · ${months[now.month - 1]} ${now.year}',
-      color: AppColors.primary,
+      color: Vv2.primary,
       icon: Icons.calendar_month_rounded,
       items: _txToItems(txs),
       breakdown: _buildBreakdown(txs, total),
@@ -262,7 +273,7 @@ class _FinanceiroTab extends GetView<HomeController> {
       title: 'A receber',
       total: _fmtMoney(total),
       subtitle: '$count pagamento${count == 1 ? '' : 's'} pendente${count == 1 ? '' : 's'}',
-      color: const Color(0xFFF59E0B),
+      color: const Color(0xFF704900),
       icon: Icons.pending_actions_rounded,
       items: _txToItems(txs),
       breakdown: null,
@@ -291,17 +302,20 @@ class _FinanceiroTab extends GetView<HomeController> {
         maxChildSize: 0.95,
         builder: (_, sc) => Container(
           decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+            color: Vv2.surface,
+            borderRadius:
+                BorderRadius.vertical(top: Radius.circular(Vv2.rOverlay)),
           ),
-          child: Column(
+          child: DefaultTextStyle.merge(
+            style: const TextStyle(fontFamily: Vv2.fontFamily),
+            child: Column(
             children: [
               // Handle
               Container(
                 margin: const EdgeInsets.only(top: 12),
-                width: 36, height: 4,
+                width: 32, height: 4,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE5E7EB),
+                  color: Vv2.brand,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -329,15 +343,15 @@ class _FinanceiroTab extends GetView<HomeController> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(title, style: TextStyle(
-                              fontSize: 12, color: color,
+                              fontSize: 13, color: color,
                               fontWeight: FontWeight.w600,
-                              fontFamily: 'Poppins')),
+                              fontFamily: Vv2.fontFamily)),
                           Text(total, style: TextStyle(
                               fontSize: 22, fontWeight: FontWeight.bold,
-                              color: color, fontFamily: 'Poppins')),
+                              color: color)),
                           Text(subtitle, style: const TextStyle(
-                              fontSize: 11, color: AppColors.textMedium,
-                              fontFamily: 'Poppins')),
+                              fontSize: 12, color: Vv2.textSecondary,
+                              fontFamily: Vv2.fontFamily)),
                         ],
                       ),
                     ),
@@ -366,8 +380,8 @@ class _FinanceiroTab extends GetView<HomeController> {
                             const SizedBox(width: 8),
                             Expanded(child: Text(pendingNote,
                                 style: const TextStyle(
-                                    fontSize: 12, color: Color(0xFF92400E),
-                                    fontFamily: 'Poppins'))),
+                                    fontSize: 13, color: Color(0xFF92400E),
+                                    fontFamily: Vv2.fontFamily))),
                           ],
                         ),
                       ),
@@ -376,26 +390,27 @@ class _FinanceiroTab extends GetView<HomeController> {
                     // Breakdown por categoria
                     if (breakdown != null) ...[
                       const Text('Por categoria',
-                          style: TextStyle(fontSize: 13,
+                          style: TextStyle(fontSize: 14,
                               fontWeight: FontWeight.bold,
-                              color: AppColors.textDark,
-                              fontFamily: 'Poppins')),
+                              color: Vv2.text,
+                              fontFamily: Vv2.fontFamily)),
                       const SizedBox(height: 10),
                       ...breakdown.map((b) => _BreakdownRow(item: b, color: color)),
                       const SizedBox(height: 20),
                     ],
                     // Lista de transações
                     const Text('Transações',
-                        style: TextStyle(fontSize: 13,
+                        style: TextStyle(fontSize: 14,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.textDark,
-                            fontFamily: 'Poppins')),
+                            color: Vv2.text,
+                            fontFamily: Vv2.fontFamily)),
                     const SizedBox(height: 10),
                     ...items.map((item) => _FinDetailRow(item: item)),
                   ],
                 ),
               ),
             ],
+          ),
           ),
         ),
       ),
@@ -408,117 +423,91 @@ class _FinanceiroTab extends GetView<HomeController> {
       message:
           'Por segurança, o próximo repasse pode levar até 48h a mais.',
       icon: Icons.info_outline_rounded,
-      color: const Color(0xFFF59E0B),
+      color: const Color(0xFF704900),
     );
   }
 
   void _showPixSheet(BuildContext context) {
     final keyCtrl = TextEditingController();
     String selectedType = 'CPF';
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => Padding(
-        padding: EdgeInsets.only(
-            bottom: MediaQuery.of(context).viewInsets.bottom),
-        child: Container(
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius:
-                BorderRadius.vertical(top: Radius.circular(20)),
-          ),
-          padding: const EdgeInsets.all(24),
-          child: StatefulBuilder(
-            builder: (_, ss) => Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('Adicionar chave PIX',
-                    style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.textDark)),
-                const SizedBox(height: 6),
-                const Text(
-                  'Os pagamentos serão transferidos para essa chave.',
-                  style: TextStyle(
-                      fontSize: 13, color: AppColors.textMedium),
-                ),
-                const SizedBox(height: 20),
-                const Text('Tipo de chave',
-                    style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.textMedium)),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: ['CPF', 'E-mail', 'Telefone', 'Aleatória']
-                      .map((t) {
-                    final sel = selectedType == t;
-                    return GestureDetector(
+    showVvSheet<void>(
+      context,
+      (ctx) => Theme(
+        data: vvScreenTheme(ctx),
+        child: StatefulBuilder(
+          builder: (_, ss) => VvSheet(
+            title: 'Adicionar chave PIX',
+            subtitle: 'Os pagamentos serão transferidos para essa chave.',
+            actions: [
+              VvPillButton(
+                label: 'Salvar chave PIX',
+                onTap: () async {
+                  final key = keyCtrl.text.trim();
+                  if (key.isEmpty) return;
+                  if (!await ReauthService.confirm()) return;
+                  Get.back();
+                  await controller.addPixKey(selectedType, key);
+                  controller.snack(
+                    title: 'PIX cadastrado',
+                    message:
+                        'Chave $selectedType salva. Por segurança, o próximo repasse pode levar até 48h a mais.',
+                    icon: Icons.check_circle_rounded,
+                    color: const Color(0xFF22C55E),
+                  );
+                },
+              ),
+            ],
+            children: [
+              Text('Tipo de chave',
+                  style: Vv2.t(13, 18, 600, color: Vv2.textSecondary)),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children:
+                    ['CPF', 'E-mail', 'Telefone', 'Aleatória'].map((t) {
+                  final sel = selectedType == t;
+                  return Semantics(
+                    button: true,
+                    selected: sel,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(Vv2.rControl),
                       onTap: () => ss(() => selectedType = t),
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 120),
+                      child: Container(
+                        constraints:
+                            const BoxConstraints(minHeight: Vv2.tapMin),
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 14, vertical: 8),
+                            horizontal: 16, vertical: 12),
                         decoration: BoxDecoration(
-                          color: sel ? AppColors.primary : Colors.white,
-                          borderRadius: BorderRadius.circular(10),
+                          color: sel ? Vv2.primary : Vv2.surface,
+                          borderRadius: BorderRadius.circular(Vv2.rControl),
                           border: Border.all(
-                              color: sel
-                                  ? AppColors.primary
-                                  : const Color(0xFFE5E7EB)),
+                              color: sel ? Vv2.primary : Vv2.divider,
+                              width: 1.5),
                         ),
                         child: Text(t,
-                            style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                                color: sel
-                                    ? Colors.white
-                                    : AppColors.textDark)),
+                            style: Vv2.t(14, 20, 600,
+                                color: sel ? Vv2.onPrimary : Vv2.text)),
                       ),
-                    );
-                  }).toList(),
+                    ),
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: 4),
+              TextField(
+                controller: keyCtrl,
+                decoration: InputDecoration(
+                  hintText: selectedType == 'CPF'
+                      ? '000.000.000-00'
+                      : selectedType == 'E-mail'
+                          ? 'seu@email.com'
+                          : selectedType == 'Telefone'
+                              ? '(21) 9 9999-9999'
+                              : 'Cole sua chave aleatória',
+                  prefixIcon: const Icon(Icons.pix_rounded,
+                      color: Vv2.outline, size: 20),
                 ),
-                const SizedBox(height: 16),
-                TextField(
-                  controller: keyCtrl,
-                  decoration: InputDecoration(
-                    hintText: selectedType == 'CPF'
-                        ? '000.000.000-00'
-                        : selectedType == 'E-mail'
-                            ? 'seu@email.com'
-                            : selectedType == 'Telefone'
-                                ? '(21) 9 9999-9999'
-                                : 'Cole sua chave aleatória',
-                    prefixIcon: const Icon(Icons.pix_rounded,
-                        color: AppColors.textLight, size: 20),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                ElevatedButton(
-                  onPressed: () async {
-                    final key = keyCtrl.text.trim();
-                    if (key.isEmpty) return;
-                    if (!await ReauthService.confirm()) return;
-                    Get.back();
-                    await controller.addPixKey(selectedType, key);
-                    controller.snack(
-                      title: 'PIX cadastrado',
-                      message:
-                          'Chave $selectedType salva. Por segurança, o próximo repasse pode levar até 48h a mais.',
-                      icon: Icons.check_circle_rounded,
-                      color: const Color(0xFF22C55E),
-                    );
-                  },
-                  child: const Text('Salvar chave PIX'),
-                ),
-                const SizedBox(height: 8),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -556,11 +545,7 @@ class _FeeTierCard extends StatelessWidget {
           : '';
       return Container(
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFE5E7EB)),
-        ),
+        decoration: vvCard(),
         child: Row(
           children: [
             Container(
@@ -585,10 +570,10 @@ class _FeeTierCard extends StatelessWidget {
                       style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
-                          color: AppColors.textDark)),
+                          color: Vv2.text)),
                   const Text('Condição especial definida pela plataforma',
                       style: TextStyle(
-                          fontSize: 11, color: AppColors.textMedium)),
+                          fontSize: 12, color: Vv2.textSecondary)),
                 ],
               ),
             ),
@@ -605,11 +590,7 @@ class _FeeTierCard extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
-      ),
+      decoration: vvCard(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -619,11 +600,11 @@ class _FeeTierCard extends StatelessWidget {
                 width: 36,
                 height: 36,
                 decoration: BoxDecoration(
-                  color: AppColors.success.withValues(alpha: 0.12),
+                  color: Vv2.successFg.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: const Icon(Icons.trending_down_rounded,
-                    color: AppColors.success, size: 20),
+                    color: Vv2.successFg, size: 20),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -634,10 +615,10 @@ class _FeeTierCard extends StatelessWidget {
                         style: const TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.textDark)),
+                            color: Vv2.text)),
                     const Text('Quanto mais consultas, menor a taxa',
                         style: TextStyle(
-                            fontSize: 11, color: AppColors.textMedium)),
+                            fontSize: 12, color: Vv2.textSecondary)),
                   ],
                 ),
               ),
@@ -649,9 +630,9 @@ class _FeeTierCard extends StatelessWidget {
             child: LinearProgressIndicator(
               value: progress,
               minHeight: 8,
-              backgroundColor: const Color(0xFFE5E7EB),
+              backgroundColor: Vv2.divider,
               valueColor:
-                  const AlwaysStoppedAnimation<Color>(AppColors.success),
+                  const AlwaysStoppedAnimation<Color>(Vv2.successFg),
             ),
           ),
           const SizedBox(height: 8),
@@ -662,12 +643,12 @@ class _FeeTierCard extends StatelessWidget {
                 : '$paidThisMonth de $nextTarget consultas este mês — '
                     'faltam $remaining para garantir $nextFee% no mês que vem',
             style: const TextStyle(
-                fontSize: 12, color: AppColors.textMedium, height: 1.4),
+                fontSize: 13, color: Vv2.textSecondary, height: 1.4),
           ),
           const SizedBox(height: 6),
           Text(
             'Faixas (consultas/mês): $tiersLabel',
-            style: const TextStyle(fontSize: 10, color: AppColors.textLight),
+            style: const TextStyle(fontSize: 12, color: Vv2.outline),
           ),
         ],
       ),
@@ -697,60 +678,36 @@ class _FinCard extends StatelessWidget {
       onTap: onTap,
       child: Container(
         width: full ? double.infinity : null,
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
-          boxShadow: [
-            BoxShadow(
-                color: Colors.black.withValues(alpha: 0.04),
-                blurRadius: 8,
-                offset: const Offset(0, 2))
-          ],
-        ),
+        padding: EdgeInsets.all(full ? 16 : 12),
+        decoration: vvCard(),
         child: Row(
           children: [
             Container(
-              width: 40,
-              height: 40,
+              width: full ? 40 : 32,
+              height: full ? 40 : 32,
               decoration: BoxDecoration(
                 color: color.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: Icon(icon, color: color, size: 20),
+              child: Icon(icon, color: color, size: full ? 20 : 18),
             ),
-            const SizedBox(width: 12),
+            SizedBox(width: full ? 12 : 8),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  Text(label,
+                      style: Vv2.t(13, 18, 400, color: Vv2.textSecondary)),
                   FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerLeft,
-                    child: Text(label,
-                        style: const TextStyle(
-                            fontSize: 11, color: AppColors.textMedium)),
+                    child: Text(value, style: Vv2.t(18, 26, 700, color: color)),
                   ),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Text(value,
-                        style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: color)),
-                  ),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Text(sub,
-                        style: const TextStyle(
-                            fontSize: 11, color: AppColors.textLight)),
-                  ),
+                  Text(sub, style: Vv2.t(12, 16, 400, color: Vv2.textSecondary)),
                 ],
               ),
             ),
-            if (onTap != null)
+            if (onTap != null && full)
               Icon(Icons.chevron_right_rounded,
                   color: color.withValues(alpha: 0.5), size: 20),
           ],
@@ -774,11 +731,7 @@ class _TransactionItem extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
-      ),
+      decoration: vvCard(),
       child: Row(
         children: [
           Container(
@@ -786,8 +739,8 @@ class _TransactionItem extends StatelessWidget {
             height: 36,
             decoration: BoxDecoration(
               color: received
-                  ? const Color(0xFF22C55E).withValues(alpha: 0.1)
-                  : const Color(0xFFF59E0B).withValues(alpha: 0.1),
+                  ? Vv2.successFg.withValues(alpha: 0.1)
+                  : const Color(0xFF704900).withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Icon(
@@ -795,8 +748,8 @@ class _TransactionItem extends StatelessWidget {
                   ? Icons.check_circle_outline
                   : Icons.schedule_rounded,
               color: received
-                  ? const Color(0xFF22C55E)
-                  : const Color(0xFFF59E0B),
+                  ? Vv2.successFg
+                  : const Color(0xFF704900),
               size: 18,
             ),
           ),
@@ -807,12 +760,12 @@ class _TransactionItem extends StatelessWidget {
               children: [
                 Text(name,
                     style: const TextStyle(
-                        fontSize: 13,
+                        fontSize: 14,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.textDark)),
+                        color: Vv2.text)),
                 Text(date,
                     style: const TextStyle(
-                        fontSize: 11, color: AppColors.textMedium)),
+                        fontSize: 12, color: Vv2.textSecondary)),
               ],
             ),
           ),
@@ -821,17 +774,17 @@ class _TransactionItem extends StatelessWidget {
             children: [
               Text(value,
                   style: TextStyle(
-                      fontSize: 13,
+                      fontSize: 14,
                       fontWeight: FontWeight.bold,
                       color: received
-                          ? const Color(0xFF22C55E)
-                          : AppColors.textDark)),
+                          ? Vv2.successFg
+                          : Vv2.text)),
               Text(received ? 'Recebido' : 'A receber',
                   style: TextStyle(
-                      fontSize: 10,
+                      fontSize: 12,
                       color: received
-                          ? const Color(0xFF22C55E)
-                          : const Color(0xFFF59E0B))),
+                          ? Vv2.successFg
+                          : const Color(0xFF704900))),
             ],
           ),
         ],
@@ -854,7 +807,7 @@ class _PixEmptyCard extends StatelessWidget {
           color: Colors.white,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-              color: const Color(0xFF32BCAD).withValues(alpha: 0.4),
+              color: const Color(0xFF1F7F74).withValues(alpha: 0.4),
               style: BorderStyle.solid),
         ),
         child: Row(
@@ -863,11 +816,11 @@ class _PixEmptyCard extends StatelessWidget {
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: const Color(0xFF32BCAD).withValues(alpha: 0.12),
+                color: const Color(0xFF1F7F74).withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: const Icon(Icons.pix_rounded,
-                  color: Color(0xFF32BCAD), size: 22),
+                  color: Color(0xFF1F7F74), size: 22),
             ),
             const SizedBox(width: 12),
             const Expanded(
@@ -876,17 +829,17 @@ class _PixEmptyCard extends StatelessWidget {
                 children: [
                   Text('Nenhuma chave PIX cadastrada',
                       style: TextStyle(
-                          fontSize: 13,
+                          fontSize: 14,
                           fontWeight: FontWeight.w600,
-                          color: AppColors.textDark)),
+                          color: Vv2.text)),
                   Text('Toque para adicionar uma chave',
                       style: TextStyle(
-                          fontSize: 12, color: AppColors.textMedium)),
+                          fontSize: 13, color: Vv2.textSecondary)),
                 ],
               ),
             ),
             const Icon(Icons.add_circle_outline,
-                size: 20, color: Color(0xFF32BCAD)),
+                size: 20, color: Color(0xFF1F7F74)),
           ],
         ),
       ),
@@ -908,22 +861,18 @@ class _PixKeyItem extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
-      ),
+      decoration: vvCard(),
       child: Row(
         children: [
           Container(
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: const Color(0xFF32BCAD).withValues(alpha: 0.12),
+              color: const Color(0xFF1F7F74).withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(10),
             ),
             child: const Icon(Icons.pix_rounded,
-                color: Color(0xFF32BCAD), size: 20),
+                color: Color(0xFF1F7F74), size: 20),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -932,35 +881,34 @@ class _PixKeyItem extends StatelessWidget {
               children: [
                 Text(data['type'] ?? '',
                     style: const TextStyle(
-                        fontSize: 11,
-                        color: AppColors.textMedium,
+                        fontSize: 12,
+                        color: Vv2.textSecondary,
                         fontWeight: FontWeight.w600)),
                 Text(data['key'] ?? '',
                     style: const TextStyle(
-                        fontSize: 13,
+                        fontSize: 14,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.textDark)),
+                        color: Vv2.text)),
               ],
             ),
           ),
           IconButton(
-            icon: const Icon(Icons.delete_outline,
-                color: AppColors.error, size: 20),
-            onPressed: () => Get.defaultDialog(
-              title: 'Remover chave?',
-              middleText:
-                  'Deseja remover a chave ${data['type']}?',
-              textConfirm: 'Remover',
-              textCancel: 'Cancelar',
-              confirmTextColor: Colors.white,
-              buttonColor: AppColors.error,
-              onConfirm: () {
-                Get.back();
-                onRemove();
-              },
-            ),
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(),
+            icon: const VvIcon(VvFn.delete,
+                size: 20, color: Color(0xFF9B2424)),
+            tooltip: 'Remover chave',
+            onPressed: () async {
+              final ok = await vvConfirm(
+                context,
+                title: 'Remover chave?',
+                message: 'Deseja remover a chave ${data['type']}?',
+                confirmLabel: 'Remover',
+                cancelLabel: 'Cancelar',
+                destructive: true,
+              );
+              if (ok) onRemove();
+            },
+            constraints: const BoxConstraints(
+                minWidth: Vv2.tapMin, minHeight: Vv2.tapMin),
           ),
         ],
       ),
@@ -1001,10 +949,10 @@ class _BreakdownRow extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(item.label, style: const TextStyle(
-                  fontSize: 12, color: AppColors.textMedium, fontFamily: 'Poppins')),
+                  fontSize: 13, color: Vv2.textSecondary)),
               Text(item.value, style: const TextStyle(
-                  fontSize: 12, fontWeight: FontWeight.w600,
-                  color: AppColors.textDark, fontFamily: 'Poppins')),
+                  fontSize: 13, fontWeight: FontWeight.w600,
+                  color: Vv2.text)),
             ],
           ),
           const SizedBox(height: 4),
@@ -1013,7 +961,7 @@ class _BreakdownRow extends StatelessWidget {
             child: LinearProgressIndicator(
               value: item.percent,
               minHeight: 6,
-              backgroundColor: const Color(0xFFE5E7EB),
+              backgroundColor: Vv2.divider,
               valueColor: AlwaysStoppedAnimation<Color>(color),
             ),
           ),
@@ -1035,7 +983,7 @@ class _FinDetailRow extends StatelessWidget {
       decoration: BoxDecoration(
         color: const Color(0xFFF9FAFB),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        border: Border.all(color: Vv2.divider),
       ),
       child: Row(
         children: [
@@ -1043,13 +991,13 @@ class _FinDetailRow extends StatelessWidget {
             width: 34, height: 34,
             decoration: BoxDecoration(
               color: item.received
-                  ? const Color(0xFF22C55E).withValues(alpha: 0.1)
-                  : const Color(0xFFF59E0B).withValues(alpha: 0.1),
+                  ? Vv2.successFg.withValues(alpha: 0.1)
+                  : const Color(0xFF704900).withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Icon(
               item.received ? Icons.check_circle_outline : Icons.schedule_rounded,
-              color: item.received ? const Color(0xFF22C55E) : const Color(0xFFF59E0B),
+              color: item.received ? Vv2.successFg : const Color(0xFF704900),
               size: 17,
             ),
           ),
@@ -1059,10 +1007,10 @@ class _FinDetailRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(item.name, style: const TextStyle(
-                    fontSize: 12, fontWeight: FontWeight.w600,
-                    color: AppColors.textDark, fontFamily: 'Poppins')),
+                    fontSize: 13, fontWeight: FontWeight.w600,
+                    color: Vv2.text)),
                 Text(item.date, style: const TextStyle(
-                    fontSize: 11, color: AppColors.textMedium, fontFamily: 'Poppins')),
+                    fontSize: 12, color: Vv2.textSecondary)),
               ],
             ),
           ),
@@ -1070,15 +1018,15 @@ class _FinDetailRow extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(item.value, style: TextStyle(
-                  fontSize: 13, fontWeight: FontWeight.bold,
-                  color: item.received ? const Color(0xFF22C55E) : AppColors.textDark,
-                  fontFamily: 'Poppins')),
+                  fontSize: 14, fontWeight: FontWeight.bold,
+                  color: item.received ? Vv2.successFg : Vv2.text,
+                  fontFamily: Vv2.fontFamily)),
               Text(item.received ? 'Recebido' : 'A receber',
                   style: TextStyle(
-                      fontSize: 10, fontFamily: 'Poppins',
+                      fontSize: 12,
                       color: item.received
-                          ? const Color(0xFF22C55E)
-                          : const Color(0xFFF59E0B))),
+                          ? Vv2.successFg
+                          : const Color(0xFF704900))),
             ],
           ),
         ],

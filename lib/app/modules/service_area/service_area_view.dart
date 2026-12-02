@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../theme/app_theme.dart';
+import '../../theme/vv2/vv2_tokens.dart';
+import '../../widgets/vv_buttons.dart';
+import '../../widgets/vv_page.dart';
 import 'service_area_controller.dart';
 import 'widgets/service_area_selector.dart';
 
@@ -10,60 +12,55 @@ class ServiceAreaView extends GetView<ServiceAreaController> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Área de atuação')),
-      body: Obx(() {
-        if (controller.isLoadingExisting.value) {
-          return const Center(
-            child: CircularProgressIndicator(color: AppColors.primary),
-          );
-        }
-        return SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Onde você atende?',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textDark,
-                ),
-              ),
-              const SizedBox(height: 4),
-              const Text(
-                'Tutores só encontram você nos bairros e cidades '
-                'que você escolher aqui.',
-                style: TextStyle(
-                  fontSize: 13,
-                  color: AppColors.textMedium,
-                  height: 1.5,
-                ),
-              ),
-              const SizedBox(height: 24),
-              const ServiceAreaSelector(),
-              const SizedBox(height: 100),
-            ],
-          ),
-        );
-      }),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-          child: Obx(() => ElevatedButton(
-                onPressed: controller.isSaving.value ? null : controller.save,
-                child: controller.isSaving.value
-                    ? const SizedBox(
-                        width: 22,
-                        height: 22,
-                        child: CircularProgressIndicator(
-                          color: Colors.white,
-                          strokeWidth: 2.5,
+    return Theme(
+      data: vvScreenTheme(context),
+      child: Scaffold(
+        backgroundColor: Vv2.canvas,
+        body: Column(
+          children: [
+            const VvPageHeader('Área de atuação', back: true),
+            Expanded(
+              child: Obx(() {
+                if (controller.isLoadingExisting.value) {
+                  return const Center(
+                    child: CircularProgressIndicator(color: Vv2.primary),
+                  );
+                }
+                return DefaultTextStyle.merge(
+                  style: const TextStyle(fontFamily: Vv2.fontFamily),
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(
+                        Vv2.gutter, Vv2.gutter, Vv2.gutter, 32),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Onde você atende?', style: Vv2.t(20, 28, 700)),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Tutores só encontram você nos bairros e cidades '
+                          'que você escolher aqui.',
+                          style:
+                              Vv2.t(14, 20, 400, color: Vv2.textSecondary),
                         ),
-                      )
-                    : const Text('Salvar área de atuação'),
-              )),
+                        const SizedBox(height: 24),
+                        const ServiceAreaSelector(),
+                      ],
+                    ),
+                  ),
+                );
+              }),
+            ),
+          ],
+        ),
+        bottomNavigationBar: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(Vv2.gutter, 8, Vv2.gutter, 12),
+            child: Obx(() => VvPillButton(
+                  label: 'Salvar área de atuação',
+                  loading: controller.isSaving.value,
+                  onTap: controller.isSaving.value ? null : controller.save,
+                )),
+          ),
         ),
       ),
     );
