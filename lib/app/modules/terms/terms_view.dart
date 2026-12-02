@@ -3,7 +3,9 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../theme/app_theme.dart';
+import '../../theme/vv2/vv2_tokens.dart';
+import '../../widgets/vv_buttons.dart';
+import '../../widgets/vv_page.dart';
 import 'terms_content.dart';
 
 /// Tela de Termos de Uso.
@@ -90,97 +92,62 @@ class _TermsViewState extends State<TermsView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        title: const Text('Termos de Uso',
-            style: TextStyle(
-                fontWeight: FontWeight.bold, fontFamily: 'Poppins')),
-        automaticallyImplyLeading: widget.readOnly,
-      ),
+      backgroundColor: Vv2.surface,
       body: Column(
         children: [
+          VvPageHeader('Termos de Uso', back: widget.readOnly),
           Expanded(
             child: Scrollbar(
               controller: _scroll,
               thumbVisibility: true,
               child: SingleChildScrollView(
                 controller: _scroll,
-                padding: const EdgeInsets.all(20),
-                child: Text(
-                  termsText,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    height: 1.6,
-                    color: AppColors.textDark,
-                    fontFamily: 'Poppins',
-                  ),
-                ),
+                padding: const EdgeInsets.all(Vv2.gutter),
+                child: Text(termsText, style: Vv2.t(15, 24, 400)),
               ),
             ),
           ),
           if (!widget.readOnly)
             Container(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                boxShadow: [
-                  BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.06),
-                      blurRadius: 12,
-                      offset: const Offset(0, -4))
-                ],
-              ),
+              padding:
+                  const EdgeInsets.fromLTRB(Vv2.gutter, 8, Vv2.gutter, 12),
+              decoration: const BoxDecoration(
+                  color: Vv2.surface, boxShadow: Vv2.overlayShadow),
               child: SafeArea(
                 top: false,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Row(
-                      children: [
-                        Checkbox(
-                          value: _checked,
-                          activeColor: AppColors.primary,
-                          onChanged: (v) =>
-                              setState(() => _checked = v ?? false),
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      CheckboxListTile(
+                        value: _checked,
+                        activeColor: Vv2.primary,
+                        controlAffinity: ListTileControlAffinity.leading,
+                        contentPadding: EdgeInsets.zero,
+                        onChanged: (v) =>
+                            setState(() => _checked = v ?? false),
+                        title: Text(
+                          'Li e aceito os Termos de Uso e a Política de Privacidade',
+                          style: Vv2.t(14, 20, 500),
                         ),
-                        const Expanded(
-                          child: Text(
-                            'Li e aceito os Termos de Uso e a Política de Privacidade',
-                            style: TextStyle(
-                                fontSize: 13,
-                                color: AppColors.textDark,
-                                fontFamily: 'Poppins'),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton(
-                        onPressed: _checked ? widget.onAccept : null,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          disabledBackgroundColor: const Color(0xFFE5E7EB),
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14)),
-                        ),
-                        child: const Text('Concordar e continuar',
-                            style: TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w600,
-                                fontFamily: 'Poppins')),
                       ),
-                    ),
-                    TextButton(
-                      onPressed: widget.onDecline ?? () => Get.back(),
-                      child: const Text('Recusar',
-                          style: TextStyle(
-                              color: AppColors.textMedium,
-                              fontFamily: 'Poppins')),
-                    ),
-                  ],
+                      const SizedBox(height: 4),
+                      VvPillButton(
+                        label: 'Concordar e continuar',
+                        onTap: _checked ? widget.onAccept : null,
+                      ),
+                      TextButton(
+                        onPressed: widget.onDecline ?? () => Get.back(),
+                        style: TextButton.styleFrom(
+                            minimumSize: const Size(0, Vv2.tapMin)),
+                        child: Text('Recusar',
+                            style:
+                                Vv2.t(15, 20, 600, color: Vv2.textSecondary)),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

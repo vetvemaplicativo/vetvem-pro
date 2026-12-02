@@ -20,15 +20,14 @@ class _EditField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textMedium)),
+        Text(label, style: Vv2.t(13, 18, 600, color: Vv2.textSecondary)),
         const SizedBox(height: 6),
         TextField(
           controller: ctrl,
           keyboardType: keyboard,
           maxLines: maxLines,
           decoration: InputDecoration(
-            prefixIcon: Icon(icon, size: 20, color: AppColors.textLight),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            prefixIcon: Icon(icon, size: 20, color: Vv2.outline),
           ),
         ),
       ],
@@ -82,202 +81,40 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
     super.dispose();
   }
 
+  Widget _title(String t) => Padding(
+        padding: const EdgeInsets.only(top: 12, bottom: 2),
+        child: Text(t, style: Vv2.t(15, 20, 700)),
+      );
+
+  Widget _chips<T>(Iterable<T> values, String Function(T) label,
+          bool Function(T) selected, void Function(T) toggle) =>
+      Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (final v in values)
+            VvSelectChip(
+              label: label(v),
+              selected: selected(v),
+              onTap: () => setState(() => toggle(v)),
+            ),
+        ],
+      );
+
+  void _flip(dynamic set, String v) =>
+      set.contains(v) ? set.remove(v) : set.add(v);
+
   @override
   Widget build(BuildContext context) {
     final c = Get.find<HomeController>();
-    return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-      child: Container(
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-        ),
-        padding: const EdgeInsets.all(24),
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text('Editar perfil',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.textDark)),
-              const SizedBox(height: 20),
-              _EditField(ctrl: _nameCtrl, label: 'Nome completo', icon: Icons.person_outline),
-              const SizedBox(height: 14),
-              _EditField(ctrl: _phoneCtrl, label: 'Telefone', icon: Icons.phone_outlined, keyboard: TextInputType.phone),
-              const SizedBox(height: 14),
-              _EditField(ctrl: _crmvCtrl, label: 'CRMV / Certificação', icon: Icons.badge_outlined),
-              const SizedBox(height: 14),
-              _EditField(ctrl: _bioCtrl, label: 'Sobre mim', icon: Icons.info_outline, maxLines: 4),
-              const SizedBox(height: 20),
-              const Text('Especialidades que ofereço',
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textDark)),
-              const SizedBox(height: 10),
-              Obx(() => Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: Get.find<TaxonomyService>().specialtyValues.map((spec) {
-                  final selected = _selectedCategories.contains(spec);
-                  return GestureDetector(
-                    onTap: () => setState(() {
-                      if (selected) {
-                        _selectedCategories.remove(spec);
-                      } else {
-                        _selectedCategories.add(spec);
-                      }
-                    }),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 180),
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                      decoration: BoxDecoration(
-                        color: selected ? AppColors.primary : AppColors.background,
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: selected ? AppColors.primary : const Color(0xFFE5E7EB),
-                          width: 1.5,
-                        ),
-                      ),
-                      child: Text(spec,
-                          style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w500,
-                              color: selected ? Colors.white : AppColors.textMedium)),
-                    ),
-                  );
-                }).toList(),
-              )),
-              const SizedBox(height: 20),
-              const Text('Espécies que atendo',
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textDark)),
-              const SizedBox(height: 10),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: _allSpecies.map((sp) {
-                  final selected = _selectedSpecies.contains(sp.$1);
-                  return GestureDetector(
-                    onTap: () => setState(() {
-                      if (selected) {
-                        _selectedSpecies.remove(sp.$1);
-                      } else {
-                        _selectedSpecies.add(sp.$1);
-                      }
-                    }),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 180),
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                      decoration: BoxDecoration(
-                        color: selected ? AppColors.primary : AppColors.background,
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: selected ? AppColors.primary : const Color(0xFFE5E7EB),
-                          width: 1.5,
-                        ),
-                      ),
-                      child: Text(sp.$2,
-                          style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w500,
-                              color: selected ? Colors.white : AppColors.textMedium)),
-                    ),
-                  );
-                }).toList(),
-              ),
-              const SizedBox(height: 20),
-              const Text('Dias disponíveis',
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textDark)),
-              const SizedBox(height: 10),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: RegisterController.allDays.map((day) {
-                  final selected = _selectedDays.contains(day);
-                  return GestureDetector(
-                    onTap: () => setState(() {
-                      if (selected) {
-                        _selectedDays.remove(day);
-                      } else {
-                        _selectedDays.add(day);
-                      }
-                    }),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 180),
-                      width: 44,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        color: selected ? AppColors.primary : AppColors.background,
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                          color: selected ? AppColors.primary : const Color(0xFFE5E7EB),
-                          width: 1.5,
-                        ),
-                      ),
-                      child: Center(
-                        child: Text(day,
-                            style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                color: selected ? Colors.white : AppColors.textDark)),
-                      ),
-                    ),
-                  );
-                }).toList(),
-              ),
-              const SizedBox(height: 20),
-              const Text('Horários disponíveis',
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textDark)),
-              const SizedBox(height: 10),
-              ...RegisterController.periods.map((period) {
-                final (label, times) = period;
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(label,
-                          style: const TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.textMedium)),
-                      const SizedBox(height: 8),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: times.map((t) {
-                          final selected = _selectedTimes.contains(t);
-                          return GestureDetector(
-                            onTap: () => setState(() {
-                              if (selected) {
-                                _selectedTimes.remove(t);
-                              } else {
-                                _selectedTimes.add(t);
-                              }
-                            }),
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 150),
-                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                              decoration: BoxDecoration(
-                                color: selected ? AppColors.primary : Colors.white,
-                                borderRadius: BorderRadius.circular(10),
-                                border: Border.all(
-                                  color: selected ? AppColors.primary : const Color(0xFFE5E7EB),
-                                ),
-                              ),
-                              child: Text(t,
-                                  style: TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w600,
-                                      color: selected ? Colors.white : AppColors.textDark)),
-                            ),
-                          );
-                        }).toList(),
-                      ),
-                    ],
-                  ),
-                );
-              }),
-              const SizedBox(height: 20),
-              ElevatedButton(
-                onPressed: () async {
+    return Theme(
+      data: vvScreenTheme(context),
+      child: VvSheet(
+        title: 'Editar perfil',
+        actions: [
+          VvPillButton(
+            label: 'Salvar alterações',
+            onTap: () async {
                   Get.back();
                   final crmvChanged = await c.updateProfile(
                     name: _nameCtrl.text.trim(),
@@ -306,16 +143,45 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
                     color: const Color(0xFF22C55E),
                   );
                 },
-                style: ElevatedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(48),
-                  backgroundColor: AppColors.primary,
-                ),
-                child: const Text('Salvar alterações'),
-              ),
-              const SizedBox(height: 8),
-            ],
           ),
-        ),
+        ],
+        children: [
+          _EditField(ctrl: _nameCtrl, label: 'Nome completo', icon: Icons.person_outline),
+          _EditField(ctrl: _phoneCtrl, label: 'Telefone', icon: Icons.phone_outlined, keyboard: TextInputType.phone),
+          _EditField(ctrl: _crmvCtrl, label: 'CRMV / Certificação', icon: Icons.badge_outlined),
+          _EditField(ctrl: _bioCtrl, label: 'Sobre mim', icon: Icons.info_outline, maxLines: 4),
+          _title('Especialidades que ofereço'),
+          Obx(() => _chips<String>(
+                Get.find<TaxonomyService>().specialtyValues,
+                (v) => v,
+                (v) => _selectedCategories.contains(v),
+                (v) => _flip(_selectedCategories, v),
+              )),
+          _title('Espécies que atendo'),
+          _chips<(String, String)>(
+            _allSpecies,
+            (v) => v.$2,
+            (v) => _selectedSpecies.contains(v.$1),
+            (v) => _flip(_selectedSpecies, v.$1),
+          ),
+          _title('Dias disponíveis'),
+          _chips<String>(
+            RegisterController.allDays,
+            (v) => v,
+            (v) => _selectedDays.contains(v),
+            (v) => _flip(_selectedDays, v),
+          ),
+          _title('Horários disponíveis'),
+          for (final (label, times) in RegisterController.periods) ...[
+            Text(label, style: Vv2.t(13, 18, 600, color: Vv2.textSecondary)),
+            _chips<String>(
+              times,
+              (v) => v,
+              (v) => _selectedTimes.contains(v),
+              (v) => _flip(_selectedTimes, v),
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -361,40 +227,37 @@ class _PerfilTabState extends State<_PerfilTab> {
   }
 
   void _showEditProfileSheet(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => const _EditProfileSheet(),
-    );
+    showVvSheet<void>(context, (_) => const _EditProfileSheet());
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.primary,
-        title: const Text('Meu Perfil',
-            style: TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
-                fontFamily: 'Poppins')),
-        centerTitle: false,
-        elevation: 0,
-        actions: [
-          TextButton(
-            onPressed: () => _showEditProfileSheet(context),
-            child: const Text('Editar',
-                style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w600,
-                    fontFamily: 'Poppins')),
+      backgroundColor: Vv2.canvas,
+      body: Column(
+        children: [
+          VvPageHeader(
+            'Meu Perfil',
+            action: TextButton(
+              onPressed: () => _showEditProfileSheet(context),
+              style: TextButton.styleFrom(
+                backgroundColor: Vv2.surface,
+                minimumSize: const Size(0, Vv2.tapMin),
+                padding: const EdgeInsets.symmetric(horizontal: 18),
+                shape: const StadiumBorder(),
+              ),
+              child: Text('Editar',
+                  style: Vv2.t(14, 20, 700, color: Vv2.primary)),
+            ),
           ),
-        ],
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
+          Expanded(
+            child: Theme(
+              data: vvScreenTheme(context),
+              child: DefaultTextStyle.merge(
+                style: const TextStyle(fontFamily: Vv2.fontFamily),
+                child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(
+            Vv2.gutter, Vv2.gutter, Vv2.gutter, 32),
         child: Column(
           children: [
             // Avatar
@@ -486,7 +349,7 @@ class _PerfilTabState extends State<_PerfilTab> {
                       style: const TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
-                          color: AppColors.textDark));
+                          color: Vv2.text));
                   }),
                   Obx(() {
                     final c = Get.find<HomeController>();
@@ -494,7 +357,7 @@ class _PerfilTabState extends State<_PerfilTab> {
                     final crmv = c.professionalCrmv.value;
                     final sub = [if (cats.isNotEmpty) cats, if (crmv.isNotEmpty) crmv].join(' · ');
                     return Text(sub.isEmpty ? '' : sub,
-                        style: const TextStyle(fontSize: 13, color: AppColors.textMedium));
+                        style: const TextStyle(fontSize: 14, color: Vv2.textSecondary));
                   }),
                   const SizedBox(height: 8),
                   Obx(() {
@@ -511,12 +374,12 @@ class _PerfilTabState extends State<_PerfilTab> {
                         Text(r.toStringAsFixed(1),
                             style: const TextStyle(
                                 fontWeight: FontWeight.bold,
-                                color: AppColors.textDark)),
+                                color: Vv2.text)),
                         const SizedBox(width: 4),
                         Text('($n avaliação${n == 1 ? '' : 'ões'})',
                             style: const TextStyle(
-                                color: AppColors.textMedium,
-                                fontSize: 13)),
+                                color: Vv2.textSecondary,
+                                fontSize: 14)),
                       ],
                     );
                   }),
@@ -539,7 +402,7 @@ class _PerfilTabState extends State<_PerfilTab> {
                     title: 'Sobre mim',
                     child: Text(bio,
                         style: const TextStyle(
-                            fontSize: 13, color: AppColors.textMedium, height: 1.5)),
+                            fontSize: 14, color: Vv2.textSecondary, height: 1.5)),
                   ),
                   const SizedBox(height: 14),
                 ],
@@ -571,12 +434,12 @@ class _PerfilTabState extends State<_PerfilTab> {
                           .map((s) => Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                                 decoration: BoxDecoration(
-                                  color: AppColors.primary.withValues(alpha: 0.08),
+                                  color: Vv2.primary.withValues(alpha: 0.08),
                                   borderRadius: BorderRadius.circular(16),
-                                  border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
+                                  border: Border.all(color: Vv2.primary.withValues(alpha: 0.3)),
                                 ),
                                 child: Text(labels[s] ?? s,
-                                    style: const TextStyle(fontSize: 12, color: AppColors.primary, fontWeight: FontWeight.w500)),
+                                    style: const TextStyle(fontSize: 13, color: Vv2.primary, fontWeight: FontWeight.w500)),
                               ))
                           .toList(),
                     ),
@@ -644,7 +507,9 @@ class _PerfilTabState extends State<_PerfilTab> {
                     Get.find<HomeController>().reloadAreaAtuacao();
                   },
                   borderRadius: BorderRadius.circular(8),
-                  child: Row(
+                  child: Container(
+                    constraints: const BoxConstraints(minHeight: Vv2.tapMin),
+                    child: Row(
                     children: [
                       Icon(
                         resumo.isEmpty
@@ -652,8 +517,8 @@ class _PerfilTabState extends State<_PerfilTab> {
                             : Icons.location_on_outlined,
                         size: 18,
                         color: resumo.isEmpty
-                            ? AppColors.accent
-                            : AppColors.textMedium,
+                            ? const Color(0xFF704900)
+                            : Vv2.textSecondary,
                       ),
                       const SizedBox(width: 10),
                       Expanded(
@@ -662,10 +527,10 @@ class _PerfilTabState extends State<_PerfilTab> {
                               ? 'Defina onde você atende para aparecer nas buscas'
                               : resumo,
                           style: TextStyle(
-                            fontSize: 13,
+                            fontSize: 14,
                             color: resumo.isEmpty
-                                ? AppColors.accent
-                                : AppColors.textMedium,
+                                ? const Color(0xFF704900)
+                                : Vv2.textSecondary,
                             fontWeight: resumo.isEmpty
                                 ? FontWeight.w600
                                 : FontWeight.normal,
@@ -673,9 +538,10 @@ class _PerfilTabState extends State<_PerfilTab> {
                         ),
                       ),
                       const Icon(Icons.chevron_right_rounded,
-                          size: 20, color: AppColors.textMedium),
+                          size: 20, color: Vv2.textSecondary),
                     ],
                   ),
+),
                 ),
               );
             }),
@@ -693,12 +559,14 @@ class _PerfilTabState extends State<_PerfilTab> {
                     c.reloadTravel();
                   },
                   borderRadius: BorderRadius.circular(8),
-                  child: Row(
+                  child: Container(
+                    constraints: const BoxConstraints(minHeight: Vv2.tapMin),
+                    child: Row(
                     children: [
                       Icon(
                         perKm ? Icons.route_outlined : Icons.sell_outlined,
                         size: 18,
-                        color: AppColors.textMedium,
+                        color: Vv2.textSecondary,
                       ),
                       const SizedBox(width: 10),
                       Expanded(
@@ -707,13 +575,14 @@ class _PerfilTabState extends State<_PerfilTab> {
                               ? 'Escolha entre taxa fixa ou por quilômetro'
                               : c.travelResumo.value,
                           style: const TextStyle(
-                              fontSize: 13, color: AppColors.textMedium),
+                              fontSize: 14, color: Vv2.textSecondary),
                         ),
                       ),
                       const Icon(Icons.chevron_right_rounded,
-                          size: 20, color: AppColors.textMedium),
+                          size: 20, color: Vv2.textSecondary),
                     ],
                   ),
+),
                 ),
               );
             }),
@@ -754,181 +623,138 @@ class _PerfilTabState extends State<_PerfilTab> {
               child: InkWell(
                 onTap: () => Get.to(() => const TermsView(readOnly: true)),
                 borderRadius: BorderRadius.circular(8),
-                child: const Row(
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: Vv2.tapMin),
+                  child: const Row(
                   children: [
                     Icon(Icons.description_outlined,
-                        size: 18, color: AppColors.textMedium),
+                        size: 18, color: Vv2.textSecondary),
                     SizedBox(width: 10),
                     Expanded(
                       child: Text('Termos de Uso e Política de Privacidade',
                           style: TextStyle(
-                              fontSize: 13, color: AppColors.textDark)),
+                              fontSize: 14, color: Vv2.text)),
                     ),
                     Icon(Icons.chevron_right_rounded,
-                        size: 20, color: AppColors.textMedium),
+                        size: 20, color: Vv2.textSecondary),
                   ],
                 ),
+),
               ),
             ),
             const SizedBox(height: 24),
 
             // Sair
-            OutlinedButton.icon(
-              onPressed: () => Get.offAllNamed('/login'),
-              icon: const Icon(Icons.logout_rounded, size: 18),
-              label: const Text('Sair da conta'),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.error,
-                side: const BorderSide(color: AppColors.error),
+            SizedBox(
+              width: double.infinity,
+              child: VvPillButton(
+                label: 'Sair da conta',
+                kind: VvPillKind.dangerOutlined,
+                onTap: () => Get.offAllNamed('/login'),
               ),
             ),
             const SizedBox(height: 10),
             Center(
               child: TextButton(
                 onPressed: () => _showDeleteAccountDialog(context),
-                child: const Text('Encerrar conta',
-                    style: TextStyle(
-                        color: AppColors.textMedium,
-                        fontSize: 13,
-                        decoration: TextDecoration.underline)),
+                style: TextButton.styleFrom(
+                    minimumSize: const Size(0, Vv2.tapMin)),
+                child: Text('Encerrar conta',
+                    style: Vv2.t(14, 20, 500, color: Vv2.textSecondary)
+                        .copyWith(decoration: TextDecoration.underline)),
               ),
             ),
-            const SizedBox(height: 24),
           ],
         ),
       ),
-    );
-  }
-
-  // ── Encerrar conta (LGPD / Apple 5.1.1(v)) ───────────────────────────
-
-  void _showDeleteAccountDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (_) => AlertDialog(
-        shape:
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Encerrar conta'),
-        content: const Text(
-          'Isso vai apagar seus dados pessoais e documentos, e cancelar '
-          'consultas em aberto (avisando e estornando o tutor, se já pagas). '
-          'Consultas já concluídas ficam guardadas de forma anônima só pelo '
-          'prazo exigido por lei fiscal. Essa ação não pode ser desfeita.\n\n'
-          'Tem certeza que deseja continuar?',
-        ),
-        actions: [
-          TextButton(
-              onPressed: () => Get.back(),
-              child: const Text('Cancelar')),
-          TextButton(
-            onPressed: () {
-              Get.back();
-              _confirmDeleteAccount(context);
-            },
-            child: const Text('Continuar',
-                style: TextStyle(color: AppColors.error)),
+              ),
+            ),
           ),
         ],
       ),
     );
   }
 
+  // ── Encerrar conta (LGPD / Apple 5.1.1(v)) ───────────────────────────
+
+  Future<void> _showDeleteAccountDialog(BuildContext context) async {
+    final go = await vvConfirm(
+      context,
+      title: 'Encerrar conta',
+      message:
+          'Isso vai apagar seus dados pessoais e documentos, e cancelar '
+          'consultas em aberto (avisando e estornando o tutor, se já pagas). '
+          'Consultas já concluídas ficam guardadas de forma anônima só pelo '
+          'prazo exigido por lei fiscal. Essa ação não pode ser desfeita.\n\n'
+          'Tem certeza que deseja continuar?',
+      confirmLabel: 'Continuar',
+      cancelLabel: 'Cancelar',
+      destructive: true,
+    );
+    if (go && context.mounted) _confirmDeleteAccount(context);
+  }
+
   // Segunda confirmação (ação destrutiva e irreversível) antes de chamar a
   // Cloud Function de verdade.
   void _confirmDeleteAccount(BuildContext context) {
     final controller = Get.find<HomeController>();
-    showDialog(
+    showModalBottomSheet(
       context: context,
-      barrierDismissible: false,
-      builder: (_) => AlertDialog(
-        shape:
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Tem certeza mesmo?'),
-        content: const Text(
-          'Sua conta será encerrada definitivamente e você será desconectado.',
-        ),
-        actions: [
-          TextButton(
-              onPressed: () => Get.back(),
-              child: const Text('Cancelar')),
-          Obx(() => TextButton(
-                onPressed: controller.isDeletingAccount.value
-                    ? null
-                    : () async {
-                        final ok = await controller.deleteAccount();
-                        if (!ok && Get.isDialogOpen == true) Get.back();
-                      },
-                child: controller.isDeletingAccount.value
-                    ? const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Text('Encerrar conta',
-                        style: TextStyle(color: AppColors.error)),
-              )),
-        ],
-      ),
+      isScrollControlled: true,
+      isDismissible: false,
+      enableDrag: false,
+      backgroundColor: Colors.transparent,
+      useSafeArea: true,
+      builder: (ctx) => Obx(() {
+        final busy = controller.isDeletingAccount.value;
+        return VvSheet(
+          title: 'Tem certeza mesmo?',
+          subtitle:
+              'Sua conta será encerrada definitivamente e você será desconectado.',
+          actions: [
+            VvPillButton(
+              label: 'Encerrar conta',
+              kind: VvPillKind.danger,
+              loading: busy,
+              onTap: busy
+                  ? null
+                  : () async {
+                      final ok = await controller.deleteAccount();
+                      if (!ok && ctx.mounted) Navigator.of(ctx).pop();
+                    },
+            ),
+            VvPillButton(
+              label: 'Cancelar',
+              kind: VvPillKind.outlined,
+              onTap: () => Navigator.of(ctx).pop(),
+            ),
+          ],
+        );
+      }),
     );
   }
 
-  void _showDocSheet(BuildContext context, String docName, [String docType = 'rg']) {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (_) => Container(
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius:
-              BorderRadius.vertical(top: Radius.circular(20)),
-        ),
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Enviar $docName',
-                style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textDark)),
-            const SizedBox(height: 6),
-            const Text(
-              'Envie uma foto legível do documento. Será analisado em até 24h.',
-              style: TextStyle(
-                  fontSize: 13, color: AppColors.textMedium),
-            ),
-            const SizedBox(height: 20),
-            Row(
-              children: [
-                Expanded(
-                  child: _UploadOption(
-                    icon: Icons.camera_alt_outlined,
-                    label: 'Câmera',
-                    onTap: () {
-                      Get.back();
-                      Get.find<HomeController>()
-                          .uploadDocument(docType, ImageSource.camera);
-                    },
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _UploadOption(
-                    icon: Icons.photo_library_outlined,
-                    label: 'Galeria',
-                    onTap: () {
-                      Get.back();
-                      Get.find<HomeController>()
-                          .uploadDocument(docType, ImageSource.gallery);
-                    },
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-          ],
-        ),
+  void _showDocSheet(BuildContext context, String docName,
+      [String docType = 'rg']) {
+    Widget option(BuildContext ctx, VvFn icon, String label, ImageSource src) =>
+        VvInfoCard(
+          label: label,
+          leading: VvIcon(icon, size: 24, color: Vv2.primary),
+          onTap: () {
+            Navigator.of(ctx).pop();
+            Get.find<HomeController>().uploadDocument(docType, src);
+          },
+        );
+    showVvSheet<void>(
+      context,
+      (ctx) => VvSheet(
+        title: 'Enviar $docName',
+        subtitle:
+            'Envie uma foto legível do documento. Será analisado em até 24h.',
+        children: [
+          option(ctx, VvFn.camera, 'Câmera', ImageSource.camera),
+          option(ctx, VvFn.gallery, 'Galeria', ImageSource.gallery),
+        ],
       ),
     );
   }
@@ -938,87 +764,35 @@ class _DocItem extends StatelessWidget {
   final String label, status;
   final VoidCallback onTap;
   const _DocItem(
-      {required this.label,
-      required this.status,
-      required this.onTap});
+      {required this.label, required this.status, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    final (chipLabel, chipColor, icon) = switch (status) {
-      'approved' => ('Aprovado', const Color(0xFF22C55E), Icons.check_circle_rounded),
-      'submitted' => ('Em análise', AppColors.primary, Icons.hourglass_top_rounded),
-      'rejected' => ('Reenviar', const Color(0xFFEF4444), Icons.error_outline_rounded),
-      _ => ('Enviar', const Color(0xFFD97706), Icons.upload_file_outlined),
+    final (chipLabel, kind, icon) = switch (status) {
+      'approved' => ('Aprovado', VvStatusKind.success, Icons.check_circle_rounded),
+      'submitted' => ('Em análise', VvStatusKind.info, Icons.hourglass_top_rounded),
+      'rejected' => ('Reenviar', VvStatusKind.danger, Icons.error_outline_rounded),
+      _ => ('Enviar', VvStatusKind.warning, Icons.upload_file_outlined),
     };
     final isApproved = status == 'approved';
-    return GestureDetector(
+    return InkWell(
       onTap: isApproved ? null : onTap,
-      child: Row(
-        children: [
-          Icon(icon, color: chipColor, size: 20),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(label,
-                style: const TextStyle(
-                    fontSize: 13, color: AppColors.textDark)),
-          ),
-          Container(
-            padding:
-                const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-            decoration: BoxDecoration(
-              color: chipColor.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(6),
-            ),
-            child: Text(
-              chipLabel,
-              style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: chipColor),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _UploadOption extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-  const _UploadOption(
-      {required this.icon, required this.label, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 20),
-        decoration: BoxDecoration(
-          color: AppColors.primary.withValues(alpha: 0.06),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-              color: AppColors.primary.withValues(alpha: 0.2)),
-        ),
-        child: Column(
+      borderRadius: BorderRadius.circular(Vv2.rControl),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: Vv2.tapMin),
+        child: Row(
           children: [
-            Icon(icon, color: AppColors.primary, size: 28),
-            const SizedBox(height: 8),
-            Text(label,
-                style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.primary)),
+            Icon(icon, color: VvStatusChip.colors(kind).$2, size: 20),
+            const SizedBox(width: 10),
+            Expanded(child: Text(label, style: Vv2.t(14, 20, 500))),
+            const SizedBox(width: 8),
+            VvStatusChip(chipLabel, kind: kind),
           ],
         ),
       ),
     );
   }
 }
-
-// ─── Financeiro: detalhe ──────────────────────────────────────────────────────
 
 class _InfoCard extends StatelessWidget {
   final String title;
@@ -1029,23 +803,20 @@ class _InfoCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title,
-              style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textDark)),
-          const SizedBox(height: 12),
-          child,
-        ],
+      decoration: vvCard(),
+      child: Material(
+        type: MaterialType.transparency,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: Vv2.t(15, 20, 700)),
+              const SizedBox(height: 12),
+              child,
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -1060,11 +831,11 @@ class _ProfileRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(icon, size: 18, color: AppColors.primary),
+        Icon(icon, size: 20, color: Vv2.primary),
         const SizedBox(width: 10),
-        Text(text,
-            style: const TextStyle(
-                fontSize: 13, color: AppColors.textMedium)),
+        Expanded(
+            child: Text(text,
+                style: Vv2.t(14, 20, 400, color: Vv2.textSecondary))),
       ],
     );
   }

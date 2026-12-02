@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../theme/vv2/vv2_tokens.dart';
 import 'calc_engine.dart';
 import 'calc_widgets.dart';
 
@@ -81,7 +82,7 @@ class _VolumePageState extends State<VolumePage> {
         ),
         const Padding(
           padding: EdgeInsets.only(bottom: 14),
-          child: Text('1 % equivale a 10 mg/mL.', style: TextStyle(fontSize: 12, color: Color(0xFF6B7280))),
+          child: Text('1 % equivale a 10 mg/mL.', style: TextStyle(fontSize: 13, color: Vv2.textSecondary)),
         ),
         CalcActions(onCalculate: _calculate, onClear: _clear),
         if (_error != null) CalcErrorBox(_error!),

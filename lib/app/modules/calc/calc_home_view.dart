@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../../theme/app_theme.dart';
+import '../../theme/vv2/vv2_tokens.dart';
 import 'calc_widgets.dart';
 import 'convert_page.dart';
 import 'dilution_page.dart';
@@ -22,30 +22,30 @@ class CalcHomeView extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: AppColors.surface,
+                color: Vv2.surface,
                 borderRadius: BorderRadius.circular(16),
-                boxShadow: const [BoxShadow(color: AppColors.cardShadow, blurRadius: 8, offset: Offset(0, 2))],
+                boxShadow: const [BoxShadow(color: Color(0x141A1A2E), blurRadius: 8, offset: Offset(0, 2))],
               ),
               child: Row(
                 children: [
                   Container(
                     width: 46,
                     height: 46,
-                    decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(12)),
-                    child: Icon(icon, color: AppColors.primary),
+                    decoration: BoxDecoration(color: Vv2.primary.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(12)),
+                    child: Icon(icon, color: Vv2.primary),
                   ),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.textDark)),
+                        Text(title, style: const TextStyle(fontFamily: Vv2.fontFamily, fontSize: 16, fontWeight: FontWeight.w700, color: Vv2.text)),
                         const SizedBox(height: 2),
-                        Text(subtitle, style: const TextStyle(fontSize: 12.5, color: AppColors.textMedium)),
+                        Text(subtitle, style: const TextStyle(fontFamily: Vv2.fontFamily, fontSize: 13, color: Vv2.textSecondary)),
                       ],
                     ),
                   ),
-                  const Icon(Icons.chevron_right, color: AppColors.textLight),
+                  const Icon(Icons.chevron_right, color: Vv2.outline),
                 ],
               ),
             ),
@@ -59,10 +59,10 @@ class CalcHomeView extends StatelessWidget {
           margin: const EdgeInsets.only(bottom: 16),
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: AppColors.primary.withValues(alpha: 0.07),
+            color: Vv2.primary.withValues(alpha: 0.07),
             borderRadius: BorderRadius.circular(12),
           ),
-          child: const Text(calcEntryDisclaimer, style: TextStyle(fontSize: 12.5, color: AppColors.textDark, height: 1.4)),
+          child: const Text(calcEntryDisclaimer, style: TextStyle(fontFamily: Vv2.fontFamily, fontSize: 13, color: Vv2.text, height: 1.4)),
         ),
         tile(Icons.monitor_weight_outlined, 'Dose por peso', 'Peso × dose informada, com volume opcional', () => const DosePage()),
         tile(Icons.science_outlined, 'Volume por concentração', 'Quantidade ÷ concentração (mg/mL ou %)', () => const VolumePage()),
@@ -85,30 +85,30 @@ class CalcEntryCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: AppColors.surface,
+          color: Vv2.surface,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.primary.withValues(alpha: 0.25)),
-          boxShadow: const [BoxShadow(color: AppColors.cardShadow, blurRadius: 6, offset: Offset(0, 2))],
+          border: Border.all(color: Vv2.primary.withValues(alpha: 0.25)),
+          boxShadow: const [BoxShadow(color: Color(0x141A1A2E), blurRadius: 6, offset: Offset(0, 2))],
         ),
         child: Row(
           children: [
             Container(
               width: 40,
               height: 40,
-              decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(10)),
-              child: const Icon(Icons.calculate_outlined, color: AppColors.primary),
+              decoration: BoxDecoration(color: Vv2.primary.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(10)),
+              child: const Icon(Icons.calculate_outlined, color: Vv2.primary),
             ),
             const SizedBox(width: 12),
             const Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('VetVem Calc', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textDark)),
-                  Text('Dose por peso, volume, conversões e diluição', style: TextStyle(fontSize: 12, color: AppColors.textMedium)),
+                  Text('VetVem Calc', style: TextStyle(fontFamily: Vv2.fontFamily, fontSize: 14, fontWeight: FontWeight.w700, color: Vv2.text)),
+                  Text('Dose por peso, volume, conversões e diluição', style: TextStyle(fontFamily: Vv2.fontFamily, fontSize: 13, color: Vv2.textSecondary)),
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right, color: AppColors.textLight),
+            const Icon(Icons.chevron_right, color: Vv2.outline),
           ],
         ),
       ),

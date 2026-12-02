@@ -454,42 +454,17 @@ class _ProfileStatusBadge extends StatelessWidget {
     // 'approved' é o valor real gravado pelo painel admin/fluxo de aprovação;
     // 'active' é só o legado de contas anteriores a esse fluxo existir.
     final isActive = status == 'approved' || status == 'active';
-    final label = isActive
-        ? 'Conta ativa'
-        : status == 'suspended'
-            ? 'Conta suspensa'
-            : 'Em análise';
-    final bg = isActive
-        ? const Color(0xFFDCFCE7)
-        : status == 'suspended'
-            ? const Color(0xFFFEE2E2)
-            : const Color(0xFFFEF3C7);
-    final fg = isActive
-        ? const Color(0xFF166534)
-        : status == 'suspended'
-            ? const Color(0xFF991B1B)
-            : const Color(0xFF92400E);
-    final icon = isActive
-        ? Icons.verified_rounded
-        : status == 'suspended'
-            ? Icons.block_rounded
-            : Icons.hourglass_top_rounded;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-      decoration:
-          BoxDecoration(color: bg, borderRadius: BorderRadius.circular(20)),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, color: fg, size: 14),
-          const SizedBox(width: 6),
-          Text(label,
-              style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: fg)),
-        ],
-      ),
+    return VvStatusChip(
+      isActive
+          ? 'Conta ativa'
+          : status == 'suspended'
+              ? 'Conta suspensa'
+              : 'Em análise',
+      kind: isActive
+          ? VvStatusKind.success
+          : status == 'suspended'
+              ? VvStatusKind.danger
+              : VvStatusKind.warning,
     );
   }
 }

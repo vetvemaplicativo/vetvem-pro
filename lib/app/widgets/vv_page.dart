@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
 import '../theme/vv2/vv2_tokens.dart';
 import '../theme/vv2/vv_icons.dart';
@@ -9,7 +8,9 @@ import '../theme/vv2/vv_icons.dart';
 class VvPageHeader extends StatelessWidget {
   final String title;
   final bool back;
-  const VvPageHeader(this.title, {super.key, this.back = false});
+  final Widget? action;
+  const VvPageHeader(this.title,
+      {super.key, this.back = false, this.action});
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +31,7 @@ class VvPageHeader extends StatelessWidget {
                   label: 'Voltar',
                   child: GestureDetector(
                     behavior: HitTestBehavior.opaque,
-                    onTap: () => Get.back(),
+                    onTap: () => Navigator.of(context).maybePop(),
                     child: Container(
                       width: Vv2.tapMin,
                       height: Vv2.tapMin,
@@ -44,9 +45,17 @@ class VvPageHeader extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
               ],
-              Semantics(
-                header: true,
-                child: Text(title, style: Vv2.t(24, 32, 700, color: Vv2.onBrand)),
+              Row(
+                children: [
+                  Expanded(
+                    child: Semantics(
+                      header: true,
+                      child: Text(title,
+                          style: Vv2.t(24, 32, 700, color: Vv2.onBrand)),
+                    ),
+                  ),
+                  if (action != null) action!,
+                ],
               ),
             ],
           ),
@@ -96,3 +105,45 @@ BoxDecoration vvCard({Color color = Vv2.surface}) => BoxDecoration(
       borderRadius: BorderRadius.circular(Vv2.rCard),
       boxShadow: Vv2.cardShadow,
     );
+
+/// Opção em botão (marcada/desmarcada), com área de toque mínima.
+class VvSelectChip extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+  const VvSelectChip(
+      {super.key,
+      required this.label,
+      required this.selected,
+      required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final r = BorderRadius.circular(Vv2.rControl);
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Material(
+        color: selected ? Vv2.primary : Vv2.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: r,
+          side: BorderSide(
+              color: selected ? Vv2.primary : Vv2.divider, width: 1.5),
+        ),
+        child: InkWell(
+          borderRadius: r,
+          onTap: onTap,
+          child: Container(
+            constraints: const BoxConstraints(
+                minHeight: Vv2.tapMin, minWidth: Vv2.tapMin),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: Text(label,
+                textAlign: TextAlign.center,
+                style: Vv2.t(14, 20, 600,
+                    color: selected ? Vv2.onPrimary : Vv2.text)),
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../widgets/vv_page.dart';
 import 'calc_engine.dart';
 import 'calc_widgets.dart';
 
@@ -84,14 +85,14 @@ class _ConvertPageState extends State<ConvertPage> {
     return CalcScaffold(
       title: 'Conversão de unidades',
       children: [
-        const Text('Tipo de grandeza', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+        const Text('Tipo de grandeza', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,
           runSpacing: 8,
           children: [
             for (final g in _Group.values)
-              ChoiceChip(label: Text(_groupLabel(g)), selected: _group == g, onSelected: (_) => _setGroup(g)),
+              VvSelectChip(label: _groupLabel(g), selected: _group == g, onTap: () => _setGroup(g)),
           ],
         ),
         const SizedBox(height: 16),
@@ -103,14 +104,14 @@ class _ConvertPageState extends State<ConvertPage> {
           onUnit: (u) => setState(() => _from = u),
           hint: '0',
         ),
-        const Text('Converter para', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+        const Text('Converter para', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,
           runSpacing: 8,
           children: [
             for (final u in _units)
-              ChoiceChip(label: Text(u.label), selected: _to == u, onSelected: (_) => setState(() => _to = u)),
+              VvSelectChip(label: u.label, selected: _to == u, onTap: () => setState(() => _to = u)),
           ],
         ),
         const SizedBox(height: 16),

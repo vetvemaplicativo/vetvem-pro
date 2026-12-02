@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../theme/vv2/vv2_tokens.dart';
 import 'calc_engine.dart';
 import 'calc_widgets.dart';
 
@@ -127,7 +128,7 @@ class _DosePageState extends State<DosePage> {
           padding: EdgeInsets.only(bottom: 14),
           child: Text(
             'Preencha a concentração se quiser também o volume a aplicar. 1 % equivale a 10 mg/mL.',
-            style: TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
+            style: TextStyle(fontSize: 13, color: Vv2.textSecondary),
           ),
         ),
         CalcActions(onCalculate: _calculate, onClear: _clear),
@@ -147,9 +148,9 @@ class _DosePageState extends State<DosePage> {
             label: const Text('Usar no prontuário'),
             style: ElevatedButton.styleFrom(
               minimumSize: const Size.fromHeight(52),
-              backgroundColor: const Color(0xFFFF6B2B),
+              backgroundColor: Vv2.primary,
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              shape: const StadiumBorder(),
             ),
           ),
         ],

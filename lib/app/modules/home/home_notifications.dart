@@ -5,21 +5,16 @@ class _NotificationsSheet extends StatelessWidget {
   const _NotificationsSheet();
 
   Future<void> _clearAll(BuildContext context, String uid) async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Excluir notificações?'),
-        content: const Text('Todas as notificações serão apagadas. Isso não afeta os seus pedidos.'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Excluir', style: TextStyle(color: Color(0xFFEF4444))),
-          ),
-        ],
-      ),
+    final ok = await vvConfirm(
+      context,
+      title: 'Excluir notificações?',
+      message:
+          'Todas as notificações serão apagadas. Isso não afeta os seus pedidos.',
+      confirmLabel: 'Excluir',
+      cancelLabel: 'Cancelar',
+      destructive: true,
     );
-    if (ok != true) return;
+    if (!ok) return;
     try {
       final col = FirebaseFirestore.instance
           .collection('notifications')
@@ -48,8 +43,9 @@ class _NotificationsSheet extends StatelessWidget {
     final uid = FirebaseAuth.instance.currentUser?.uid;
     return Container(
       decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        color: Vv2.surface,
+        borderRadius:
+            BorderRadius.vertical(top: Radius.circular(Vv2.rOverlay)),
       ),
       child: SafeArea(
         top: false,
@@ -69,49 +65,40 @@ class _NotificationsSheet extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
-                  margin: const EdgeInsets.only(top: 12),
-                  width: 40,
+                  margin: const EdgeInsets.only(top: 10),
+                  width: 32,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE5E7EB),
+                    color: Vv2.brand,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 16, 12, 12),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.notifications_rounded, color: AppColors.primary),
-                      const SizedBox(width: 10),
-                      const Expanded(
-                        child: Text('Notificações',
-                            style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.textDark)),
-                      ),
-                      if (docs.isNotEmpty && uid != null)
-                        InkWell(
-                          onTap: () => _clearAll(context, uid),
-                          borderRadius: BorderRadius.circular(8),
-                          child: const Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(Icons.delete_outline_rounded,
-                                    size: 18, color: Color(0xFFEF4444)),
-                                SizedBox(width: 4),
-                                Text('Excluir todas',
-                                    style: TextStyle(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w600,
-                                        color: Color(0xFFEF4444))),
-                              ],
+                  padding: const EdgeInsets.fromLTRB(
+                      Vv2.gutter, 16, Vv2.gutter, 8),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text('Notificações', style: Vv2.t(22, 28, 700)),
+                          if (docs.isNotEmpty && uid != null)
+                            TextButton.icon(
+                              onPressed: () => _clearAll(context, uid),
+                              style: TextButton.styleFrom(
+                                  minimumSize: const Size(0, Vv2.tapMin)),
+                              icon: const VvIcon(VvFn.delete,
+                                  size: 20, color: Color(0xFF9B2424)),
+                              label: Text('Excluir todas',
+                                  style: Vv2.t(14, 20, 600,
+                                      color: const Color(0xFF9B2424))),
                             ),
-                          ),
-                        ),
-                    ],
+                        ],
+                      ),
+                    ),
                   ),
                 ),
                 const Divider(height: 1),
@@ -121,11 +108,12 @@ class _NotificationsSheet extends StatelessWidget {
                     child: Center(child: CircularProgressIndicator()),
                   )
                 else if (docs.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.fromLTRB(24, 32, 24, 32),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 32, 24, 32),
                     child: Center(
                       child: Text('Nenhuma notificação por aqui.',
-                          style: TextStyle(fontSize: 13, color: AppColors.textMedium)),
+                          textAlign: TextAlign.center,
+                          style: Vv2.t(14, 20, 400, color: Vv2.textSecondary)),
                     ),
                   )
                 else
@@ -152,9 +140,9 @@ class _NotificationsList extends StatelessWidget {
         final d = docs[i].data();
         final tipo = d['tipo'] as String? ?? '';
         final (icon, color) = switch (tipo) {
-          'novo_agendamento' => (Icons.calendar_today_outlined, AppColors.primary),
-          'consulta_expirada' => (Icons.hourglass_disabled_rounded, const Color(0xFFEF4444)),
-          _ => (Icons.notifications_outlined, const Color(0xFFF59E0B)),
+          'novo_agendamento' => (Icons.calendar_today_outlined, Vv2.primary),
+          'consulta_expirada' => (Icons.hourglass_disabled_rounded, const Color(0xFF9B2424)),
+          _ => (Icons.notifications_outlined, const Color(0xFF704900)),
         };
         return _NotifItem(
           icon: icon,
@@ -191,27 +179,39 @@ class _NotifItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      leading: Container(
-        width: 40,
-        height: 40,
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: Icon(icon, color: color, size: 20),
+    return Padding(
+      padding:
+          const EdgeInsets.symmetric(horizontal: Vv2.gutter, vertical: 10),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(Vv2.rControl),
+            ),
+            child: Icon(icon, color: color, size: 20),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: Vv2.t(14, 20, 700)),
+                Text(subtitle,
+                    style: Vv2.t(13, 18, 400, color: Vv2.textSecondary)),
+                if (time.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(time,
+                      style: Vv2.t(12, 16, 400, color: Vv2.textSecondary)),
+                ],
+              ],
+            ),
+          ),
+        ],
       ),
-      title: Text(title,
-          style: const TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: AppColors.textDark)),
-      subtitle: Text(subtitle,
-          style: const TextStyle(
-              fontSize: 12, color: AppColors.textMedium)),
-      trailing: Text(time,
-          style: const TextStyle(
-              fontSize: 11, color: AppColors.textLight)),
     );
   }
 }

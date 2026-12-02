@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../../theme/app_theme.dart';
+import '../../theme/vv2/vv2_tokens.dart';
+import '../../widgets/vv_page.dart';
 import 'calc_engine.dart';
 
 const calcEntryDisclaimer =
@@ -18,19 +19,30 @@ class CalcScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
-        backgroundColor: AppColors.surface,
-        foregroundColor: AppColors.textDark,
-        elevation: 0,
-      ),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          children: children,
+    return Theme(
+      data: vvScreenTheme(context),
+      child: Scaffold(
+        backgroundColor: Vv2.canvas,
+        body: Column(
+          children: [
+            VvPageHeader(title, back: true),
+            Expanded(
+              child: SafeArea(
+                top: false,
+                child: DefaultTextStyle.merge(
+                  style: const TextStyle(
+                      fontFamily: Vv2.fontFamily, color: Vv2.text),
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(
+                        Vv2.gutter, Vv2.gutter, Vv2.gutter, 32),
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
+                    children: children,
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -65,7 +77,7 @@ class CalcField extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(optional ? '$label (opcional)' : label,
-              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textDark)),
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Vv2.text)),
           const SizedBox(height: 6),
           Row(
             children: [
@@ -77,29 +89,26 @@ class CalcField extends StatelessWidget {
                   controller: controller,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
-                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+                  style: Vv2.t(20, 28, 600),
                   decoration: InputDecoration(
                     hintText: hint,
-                    filled: true,
-                    fillColor: AppColors.surface,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                 ),
                 ),
               ),
               const SizedBox(width: 10),
               Container(
-                height: 58,
+                constraints: const BoxConstraints(minHeight: Vv2.fieldMin),
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 decoration: BoxDecoration(
-                  color: AppColors.surface,
+                  color: Vv2.surface,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFD1D5DB)),
+                  border: Border.all(color: Vv2.divider),
                 ),
                 child: DropdownButtonHideUnderline(
                   child: DropdownButton<CalcUnit>(
                     value: unit,
+                    itemHeight: null,
                     items: [
                       for (final u in units)
                         DropdownMenuItem(value: u, child: Text(u.label, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600))),
@@ -129,16 +138,16 @@ class CalcErrorBox extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.error.withValues(alpha: 0.08),
+        color: const Color(0xFF9B2424).withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.error.withValues(alpha: 0.4)),
+        border: Border.all(color: const Color(0xFF9B2424).withValues(alpha: 0.4)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.error_outline, color: AppColors.error, size: 20),
+          const Icon(Icons.error_outline, color: const Color(0xFF9B2424), size: 20),
           const SizedBox(width: 8),
-          Expanded(child: Text('Atenção: $message', style: const TextStyle(fontSize: 13, color: AppColors.textDark))),
+          Expanded(child: Text('Atenção: $message', style: const TextStyle(fontSize: 14, color: Vv2.text))),
         ],
       ),
     );
@@ -164,23 +173,23 @@ class CalcResultBox extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: Vv2.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.primary.withValues(alpha: 0.4), width: 1.5),
-        boxShadow: const [BoxShadow(color: AppColors.cardShadow, blurRadius: 8, offset: Offset(0, 2))],
+        border: Border.all(color: Vv2.primary.withValues(alpha: 0.4), width: 1.5),
+        boxShadow: const [BoxShadow(color: Color(0x141A1A2E), blurRadius: 8, offset: Offset(0, 2))],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(headlineLabel, style: const TextStyle(fontSize: 12, color: AppColors.textMedium, fontWeight: FontWeight.w600)),
+          Text(headlineLabel, style: const TextStyle(fontSize: 13, color: Vv2.textSecondary, fontWeight: FontWeight.w600)),
           const SizedBox(height: 4),
           Semantics(
             label: '$headlineLabel: $headline',
-            child: Text(headline, key: const Key('calc_result'), style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w800, color: AppColors.primary)),
+            child: Text(headline, key: const Key('calc_result'), style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w800, color: Vv2.primary)),
           ),
           if (alsoAs != null) ...[
             const SizedBox(height: 2),
-            Text('= $alsoAs', style: const TextStyle(fontSize: 13, color: AppColors.textMedium)),
+            Text('= $alsoAs', style: const TextStyle(fontSize: 14, color: Vv2.textSecondary)),
           ],
           const SizedBox(height: 12),
           const Divider(height: 1),
@@ -188,10 +197,10 @@ class CalcResultBox extends StatelessWidget {
           for (final s in steps)
             Padding(
               padding: const EdgeInsets.only(bottom: 4),
-              child: Text(s, style: const TextStyle(fontSize: 13, color: AppColors.textDark)),
+              child: Text(s, style: const TextStyle(fontSize: 14, color: Vv2.text)),
             ),
           const SizedBox(height: 8),
-          const Text(calcResultDisclaimer, style: TextStyle(fontSize: 11.5, color: AppColors.textMedium, height: 1.35)),
+          const Text(calcResultDisclaimer, style: TextStyle(fontSize: 12, color: Vv2.textSecondary, height: 1.35)),
         ],
       ),
     );
@@ -214,10 +223,10 @@ class CalcActions extends StatelessWidget {
             child: ElevatedButton(
               onPressed: onCalculate,
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
+                backgroundColor: Vv2.primary,
                 foregroundColor: Colors.white,
                 minimumSize: const Size.fromHeight(52),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                shape: const StadiumBorder(),
               ),
               child: Text(calculateLabel, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
             ),
@@ -227,7 +236,9 @@ class CalcActions extends StatelessWidget {
             onPressed: onClear,
             style: OutlinedButton.styleFrom(
               minimumSize: const Size(96, 52),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              foregroundColor: Vv2.primary,
+              side: const BorderSide(color: Vv2.primary),
+              shape: const StadiumBorder(),
             ),
             child: const Text('Limpar'),
           ),

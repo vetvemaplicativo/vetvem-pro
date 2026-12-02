@@ -37,22 +37,35 @@ class HomeView extends GetView<HomeController> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Obx(() {
-        switch (controller.currentTab.value) {
-          case 0: return const _InicioTab();
-          case 1: return const _AgendaTab();
-          case 2: return const _ServicosTab();
-          case 3: return const _FinanceiroTab();
-          case 4: return const _PerfilTab();
-          default: return const _InicioTab();
-        }
-      }),
-      bottomNavigationBar: Obx(() => HomeNavV2(
-            currentIndex: controller.currentTab.value,
-            onTap: controller.changeTab,
-          )),
-    );
+    // "Voltar" em outra aba leva ao Início; no Início, sai do app.
+    return Obx(() => PopScope(
+          canPop: controller.currentTab.value == 0,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop) controller.changeTab(0);
+          },
+          child: Scaffold(
+            body: Obx(() {
+              switch (controller.currentTab.value) {
+                case 0:
+                  return const _InicioTab();
+                case 1:
+                  return const _AgendaTab();
+                case 2:
+                  return const _ServicosTab();
+                case 3:
+                  return const _FinanceiroTab();
+                case 4:
+                  return const _PerfilTab();
+                default:
+                  return const _InicioTab();
+              }
+            }),
+            bottomNavigationBar: Obx(() => HomeNavV2(
+                  currentIndex: controller.currentTab.value,
+                  onTap: controller.changeTab,
+                )),
+          ),
+        ));
   }
 }
 

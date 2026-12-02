@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../theme/vv2/vv2_tokens.dart';
+import '../../widgets/vv_page.dart';
 import 'calc_engine.dart';
 import 'calc_widgets.dart';
 
@@ -127,16 +129,16 @@ class _DilutionPageState extends State<DilutionPage> {
           padding: EdgeInsets.only(bottom: 12),
           child: Text('Relação C1 × V1 = C2 × V2. Informe três valores e escolha qual calcular. '
               'As concentrações precisam estar em unidades de concentração e os volumes em unidades de volume.',
-              style: TextStyle(fontSize: 12.5, color: Color(0xFF6B7280), height: 1.4)),
+              style: TextStyle(fontSize: 13, color: Vv2.textSecondary, height: 1.4)),
         ),
-        const Text('Calcular', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+        const Text('Calcular', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,
           runSpacing: 8,
           children: [
             for (final e in unknownLabel.entries)
-              ChoiceChip(label: Text(e.value), selected: _unknown == e.key, onSelected: (_) => _setUnknown(e.key)),
+              VvSelectChip(label: e.value, selected: _unknown == e.key, onTap: () => _setUnknown(e.key)),
           ],
         ),
         const SizedBox(height: 16),
@@ -148,14 +150,14 @@ class _DilutionPageState extends State<DilutionPage> {
           CalcField(label: 'C2 — concentração final', controller: _c2, units: concUnits, unit: _c2u, onUnit: (u) => setState(() => _c2u = u), hint: '0'),
         if (_unknown != DilutionUnknown.v2)
           CalcField(label: 'V2 — volume final', controller: _v2, units: volumeUnits, unit: _v2u, onUnit: (u) => setState(() => _v2u = u), hint: '0'),
-        const Text('Mostrar o resultado em', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+        const Text('Mostrar o resultado em', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,
           runSpacing: 8,
           children: [
             for (final u in (_unknownIsConc ? concUnits : volumeUnits))
-              ChoiceChip(label: Text(u.label), selected: _resultUnit == u, onSelected: (_) => setState(() => _resultUnit = u)),
+              VvSelectChip(label: u.label, selected: _resultUnit == u, onTap: () => setState(() => _resultUnit = u)),
           ],
         ),
         const SizedBox(height: 16),
