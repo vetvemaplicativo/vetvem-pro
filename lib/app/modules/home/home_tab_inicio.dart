@@ -358,34 +358,13 @@ class _AppointmentCard extends GetView<HomeController> {
     );
   }
 
-  void _confirmReject(BuildContext context, String id, bool relocatable) {
-    showDialog(
-      context: context,
-      builder: (dialogCtx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Recusar consulta?',
-            style: TextStyle(fontFamily: 'Poppins')),
-        content: Text(relocatable
-            ? 'Sua consulta será oferecida a outros profissionais que possam atender o tutor no mesmo dia e horário. Se nenhum puder, o valor é devolvido ao tutor.'
-            : 'Se já houver pagamento, o valor será estornado ao cliente.'),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(dialogCtx),
-              child: const Text('Cancelar',
-                  style: TextStyle(color: AppColors.textMedium))),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pop(dialogCtx);
-              controller.rejectAppointment(id);
-            },
-            style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.error,
-                foregroundColor: Colors.white),
-            child: const Text('Recusar'),
-          ),
-        ],
-      ),
+  Future<void> _confirmReject(BuildContext context, String id, bool relocatable) async {
+    final ok = await confirmReject(
+      context,
+      relocatable: relocatable,
+      refundMessage: 'Se já houver pagamento, o valor será estornado ao cliente.',
     );
+    if (ok) controller.rejectAppointment(id);
   }
 }
 

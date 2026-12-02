@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../../theme/app_theme.dart';
 import '../../theme/vv2/vv2_tokens.dart';
 import '../../theme/vv2/vv_icons.dart';
 import '../../widgets/vv_buttons.dart';
+import '../../widgets/vv_sheet.dart';
 import 'home_controller.dart';
 
 /// Pode sugerir outros horários? Só pedidos feitos no app novo do tutor
@@ -145,14 +145,26 @@ class PendingActions extends StatelessWidget {
   }
 }
 
-/// Abre a tela de sugestão de até 3 horários. Retorna true se enviou.
+/// Confirmação de recusa em folha. Retorna true só quando o profissional confirma.
+Future<bool> confirmReject(
+  BuildContext context, {
+  required bool relocatable,
+  required String refundMessage,
+}) =>
+    vvConfirm(
+      context,
+      title: 'Recusar consulta?',
+      message: relocatable
+          ? 'Sua consulta será oferecida a outros profissionais que possam atender o tutor no mesmo dia e horário. Se nenhum puder, o valor é devolvido ao tutor.'
+          : refundMessage,
+      confirmLabel: 'Recusar',
+      cancelLabel: 'Cancelar',
+      destructive: true,
+    );
+
+/// Abre a folha de sugestão de até 3 horários. Retorna true se enviou.
 Future<bool> showSuggestTimes(BuildContext context, Map<String, String> appt) async {
-  final sent = await showModalBottomSheet<bool>(
-    context: context,
-    isScrollControlled: true,
-    backgroundColor: Colors.transparent,
-    builder: (_) => _SuggestTimesSheet(appt: appt),
-  );
+  final sent = await showVvSheet<bool>(context, (_) => _SuggestTimesSheet(appt: appt));
   return sent == true;
 }
 
@@ -203,64 +215,61 @@ class _SuggestTimesSheetState extends State<_SuggestTimesSheet> {
   static const _wd = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
   static const _mo = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 
+  // Largura dos botões de escolha acompanha o tamanho da fonte do aparelho.
+  double _chipWidth(BuildContext c, double base) =>
+      base * (MediaQuery.textScalerOf(c).scale(14) / 14).clamp(1.0, 1.4);
+
   // Escolha de data: botões dos próximos 14 dias (mais fácil que o calendário);
   // "Outra data" abre o calendário para datas mais distantes.
   Future<void> _pickDate(_Slot s) async {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final days = [for (var i = 0; i < 14; i++) today.add(Duration(days: i))];
-    final picked = await showModalBottomSheet<DateTime>(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) => _PickerSheet(
+    final picked = await showVvSheet<DateTime>(
+      context,
+      (ctx) => VvSheet(
         title: 'Escolha o dia',
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final d in days)
-                  _ChoiceChip(
-                    selected: s.date != null &&
-                        s.date!.year == d.year &&
-                        s.date!.month == d.month &&
-                        s.date!.day == d.day,
-                    onTap: () => Navigator.of(ctx).pop(d),
-                    width: 76,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(d == today ? 'Hoje' : _wd[d.weekday - 1],
-                            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-                        Text('${d.day}',
-                            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
-                        Text(_mo[d.month - 1], style: const TextStyle(fontSize: 11)),
-                      ],
-                    ),
+        actions: [
+          VvPillButton(
+            label: 'Outra data',
+            kind: VvPillKind.outlined,
+            onTap: () async {
+              final d = await showDatePicker(
+                context: ctx,
+                initialDate: s.date ?? today.add(const Duration(days: 1)),
+                firstDate: today,
+                lastDate: today.add(const Duration(days: 60)),
+              );
+              if (d != null && ctx.mounted) Navigator.of(ctx).pop(d);
+            },
+          ),
+        ],
+        children: [
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final d in days)
+                _ChoiceChip(
+                  selected: s.date != null && DateUtils.isSameDay(s.date, d),
+                  onTap: () => Navigator.of(ctx).pop(d),
+                  width: _chipWidth(ctx, 76),
+                  builder: (fg) => Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(d == today ? 'Hoje' : _wd[d.weekday - 1],
+                          style: Vv2.t(12, 16, 600, color: fg)),
+                      Text('${d.day}', style: Vv2.t(20, 26, 700, color: fg)),
+                      Text(_mo[d.month - 1], style: Vv2.t(12, 16, 400, color: fg)),
+                    ],
                   ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            TextButton.icon(
-              onPressed: () async {
-                final d = await showDatePicker(
-                  context: ctx,
-                  initialDate: s.date ?? today.add(const Duration(days: 1)),
-                  firstDate: today,
-                  lastDate: today.add(const Duration(days: 60)),
-                );
-                if (d != null && ctx.mounted) Navigator.of(ctx).pop(d);
-              },
-              icon: const Icon(Icons.calendar_month_outlined, size: 18),
-              label: const Text('Outra data'),
-            ),
-          ],
-        ),
+                ),
+            ],
+          ),
+        ],
       ),
     );
-    if (picked != null) setState(() => s.date = picked);
+    if (picked != null && mounted) setState(() => s.date = picked);
   }
 
   // Escolha de horário: botões de meia em meia hora (07:00, 07:30, 08:00...).
@@ -271,31 +280,29 @@ class _SuggestTimesSheetState extends State<_SuggestTimesSheet> {
         if (h < 21) TimeOfDay(hour: h, minute: 30),
       ]
     ];
-    final picked = await showModalBottomSheet<TimeOfDay>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) => _PickerSheet(
+    final picked = await showVvSheet<TimeOfDay>(
+      context,
+      (ctx) => VvSheet(
         title: 'Escolha o horário',
-        child: Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final t in times)
-              _ChoiceChip(
-                selected: s.time != null &&
-                    s.time!.hour == t.hour &&
-                    s.time!.minute == t.minute,
-                onTap: () => Navigator.of(ctx).pop(t),
-                width: 72,
-                child: Text(_fmtTime(t),
-                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
-              ),
-          ],
-        ),
+        children: [
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final t in times)
+                _ChoiceChip(
+                  selected: s.time == t,
+                  onTap: () => Navigator.of(ctx).pop(t),
+                  width: _chipWidth(ctx, 72),
+                  builder: (fg) =>
+                      Text(_fmtTime(t), style: Vv2.t(15, 20, 700, color: fg)),
+                ),
+            ],
+          ),
+        ],
       ),
     );
-    if (picked != null) setState(() => s.time = picked);
+    if (picked != null && mounted) setState(() => s.time = picked);
   }
 
   Future<void> _send() async {
@@ -325,132 +332,65 @@ class _SuggestTimesSheetState extends State<_SuggestTimesSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-      child: Container(
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+    return VvSheet(
+      title: 'Sugerir outros horários',
+      subtitle:
+          'O tutor pediu ${widget.appt['date']} às ${widget.appt['time']}. '
+          'Escolha até 3 opções com pelo menos 3 horas de antecedência. '
+          'O tutor escolhe uma e a consulta fica confirmada. Se nenhuma servir, o valor é devolvido.',
+      actions: [
+        VvPillButton(
+          label: _sending ? 'Enviando...' : 'Enviar sugestões',
+          loading: _sending,
+          onTap: _sending ? null : _send,
         ),
-        padding: EdgeInsets.fromLTRB(
-            24, 20, 24, 20 + MediaQuery.of(context).padding.bottom),
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
+      ],
+      children: [
+        for (var i = 0; i < _slots.length; i++)
+          Row(
             children: [
-              const Text('Sugerir outros horários',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 6),
-              Text(
-                'O tutor pediu ${widget.appt['date']} às ${widget.appt['time']}. '
-                'Escolha até 3 opções com pelo menos 3 horas de antecedência. '
-                'O tutor escolhe uma e a consulta fica confirmada. Se nenhuma servir, o valor é devolvido.',
-                style: const TextStyle(fontSize: 12, height: 1.4, color: AppColors.textMedium),
-              ),
-              const SizedBox(height: 16),
-              for (var i = 0; i < _slots.length; i++) ...[
-                Row(
-                  children: [
-                    Expanded(
-                      flex: 3,
-                      child: OutlinedButton.icon(
-                        onPressed: () => _pickDate(_slots[i]),
-                        icon: const Icon(Icons.calendar_today_outlined, size: 18),
-                        label: Text(_slots[i].date == null
-                            ? 'Data ${i + 1}'
-                            : _fmtDate(_slots[i].date!)),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      flex: 2,
-                      child: OutlinedButton.icon(
-                        onPressed: () => _pickTime(_slots[i]),
-                        icon: const Icon(Icons.access_time_rounded, size: 18),
-                        label: Text(_slots[i].time == null
-                            ? 'Hora'
-                            : _fmtTime(_slots[i].time!)),
-                      ),
-                    ),
-                    if (_slots.length > 1)
-                      IconButton(
-                        onPressed: () => setState(() => _slots.removeAt(i)),
-                        icon: const Icon(Icons.close_rounded, color: AppColors.textMedium),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-              ],
-              if (_slots.length < 3)
-                TextButton.icon(
-                  onPressed: () => setState(() => _slots.add(_Slot())),
-                  icon: const Icon(Icons.add_rounded),
-                  label: const Text('Adicionar outro horário'),
-                ),
-              if (_error != null) ...[
-                const SizedBox(height: 6),
-                Text(_error!, style: const TextStyle(color: AppColors.error, fontSize: 13)),
-              ],
-              const SizedBox(height: 12),
-              SizedBox(
-                width: double.infinity,
-                height: 50,
-                child: ElevatedButton(
-                  onPressed: _sending ? null : _send,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Vv2.primary,
-                    foregroundColor: Colors.white,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                  ),
-                  child: Text(_sending ? 'Enviando...' : 'Enviar sugestões',
-                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+              Expanded(
+                flex: 3,
+                child: VvInfoCard(
+                  label: _slots[i].date == null
+                      ? 'Data ${i + 1}'
+                      : _fmtDate(_slots[i].date!),
+                  leading: const VvIcon(VvFn.calendar, size: 20, color: Vv2.primary),
+                  onTap: () => _pickDate(_slots[i]),
                 ),
               ),
+              const SizedBox(width: 8),
+              Expanded(
+                flex: 2,
+                child: VvInfoCard(
+                  label: _slots[i].time == null ? 'Hora' : _fmtTime(_slots[i].time!),
+                  onTap: () => _pickTime(_slots[i]),
+                ),
+              ),
+              if (_slots.length > 1)
+                IconButton(
+                  tooltip: 'Remover horário',
+                  onPressed: () => setState(() => _slots.removeAt(i)),
+                  icon: const VvIcon(VvFn.close, size: 20, color: Vv2.textSecondary),
+                ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Folha que sobe de baixo para escolher dia ou horário.
-class _PickerSheet extends StatelessWidget {
-  final String title;
-  final Widget child;
-  const _PickerSheet({required this.title, required this.child});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.75),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      padding: EdgeInsets.fromLTRB(20, 14, 20, 20 + MediaQuery.of(context).padding.bottom),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                    color: const Color(0xFFE5E7EB), borderRadius: BorderRadius.circular(2)),
-              ),
+        if (_slots.length < 3)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: () => setState(() => _slots.add(_Slot())),
+              style: TextButton.styleFrom(
+                  minimumSize: const Size(0, Vv2.tapMin),
+                  foregroundColor: Vv2.primary),
+              icon: const VvIcon(VvFn.add, size: 20, color: Vv2.primary),
+              label: Text('Adicionar outro horário',
+                  style: Vv2.t(14, 20, 600, color: Vv2.primary)),
             ),
-            const SizedBox(height: 14),
-            Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
-            const SizedBox(height: 14),
-            child,
-          ],
-        ),
-      ),
+          ),
+        if (_error != null)
+          Text(_error!, style: Vv2.t(13, 18, 600, color: const Color(0xFF9B2424))),
+      ],
     );
   }
 }
@@ -459,31 +399,34 @@ class _ChoiceChip extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
   final double width;
-  final Widget child;
+  final Widget Function(Color fg) builder;
   const _ChoiceChip({
     required this.selected,
     required this.onTap,
     required this.width,
-    required this.child,
+    required this.builder,
   });
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(14),
-      onTap: onTap,
-      child: Container(
-        width: width,
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: selected ? Vv2.primaryContainer : Colors.white,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: selected ? Vv2.primary : const Color(0xFFE5E7EB), width: 1.5),
-        ),
-        child: DefaultTextStyle.merge(
-          style: TextStyle(color: selected ? Colors.white : AppColors.textDark),
-          child: child,
+    final r = BorderRadius.circular(Vv2.rControl);
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: InkWell(
+        borderRadius: r,
+        onTap: onTap,
+        child: Container(
+          width: width,
+          constraints: const BoxConstraints(minHeight: Vv2.tapMin),
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: selected ? Vv2.primary : Vv2.surface,
+            borderRadius: r,
+            border: Border.all(color: selected ? Vv2.primary : Vv2.divider, width: 1.5),
+          ),
+          child: builder(selected ? Vv2.onPrimary : Vv2.text),
         ),
       ),
     );

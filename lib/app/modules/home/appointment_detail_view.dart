@@ -1019,35 +1019,16 @@ class _AppointmentDetailViewState extends State<AppointmentDetailView> {
     );
   }
 
-  void _onReject(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (dialogCtx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Recusar consulta?',
-            style: TextStyle(fontFamily: 'Poppins')),
-        content: Text(appt['canRelocate'] == '1'
-            ? 'Sua consulta será oferecida a outros profissionais que possam atender o tutor no mesmo dia e horário. Se nenhum puder, o valor é devolvido ao tutor.'
-            : 'O pagamento será estornado ao cliente automaticamente.'),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(dialogCtx),
-              child: const Text('Cancelar',
-                  style: TextStyle(color: AppColors.textMedium))),
-          ElevatedButton(
-            onPressed: () {
-              _timer?.cancel();
-              ctrl.rejectAppointment(appt['id']!);
-              Get.close(2); // fecha dialog + tela de detalhe
-            },
-            style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.error,
-                foregroundColor: Colors.white),
-            child: const Text('Recusar'),
-          ),
-        ],
-      ),
+  Future<void> _onReject(BuildContext context) async {
+    final ok = await confirmReject(
+      context,
+      relocatable: appt['canRelocate'] == '1',
+      refundMessage: 'O pagamento será estornado ao cliente automaticamente.',
     );
+    if (!ok || !mounted) return;
+    _timer?.cancel();
+    ctrl.rejectAppointment(appt['id']!);
+    Get.back(); // fecha a tela de detalhe
   }
 }
 
