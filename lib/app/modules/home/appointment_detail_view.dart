@@ -717,29 +717,31 @@ class _AppointmentDetailViewState extends State<AppointmentDetailView> {
                               onTap: () => _showProntuarioSheet(context),
                             ),
                             const SizedBox(height: 8),
-                            VvPillButton(
-                              label: 'Editar',
-                              kind: VvPillKind.outlined,
-                              onTap: () => Get.toNamed(
-                                Routes.prontuarioForm,
-                                arguments: {
-                                  'appt': appt,
-                                  'mode': 'edit',
-                                  'prontuario': _prontuarioData,
-                                },
-                              )?.then((_) => _loadProntuario()),
-                            ),
-                            const SizedBox(height: 8),
-                            VvPillButton(
-                              label: 'Complemento',
-                              kind: VvPillKind.outlined,
-                              onTap: () => Get.toNamed(
-                                Routes.prontuarioForm,
-                                arguments: {
-                                  'appt': appt,
-                                  'mode': 'complement',
-                                },
-                              )?.then((_) => _loadProntuario()),
+                            _pair(
+                              context,
+                              VvPillButton(
+                                label: 'Editar',
+                                kind: VvPillKind.outlined,
+                                onTap: () => Get.toNamed(
+                                  Routes.prontuarioForm,
+                                  arguments: {
+                                    'appt': appt,
+                                    'mode': 'edit',
+                                    'prontuario': _prontuarioData,
+                                  },
+                                )?.then((_) => _loadProntuario()),
+                              ),
+                              VvPillButton(
+                                label: 'Complemento',
+                                kind: VvPillKind.outlined,
+                                onTap: () => Get.toNamed(
+                                  Routes.prontuarioForm,
+                                  arguments: {
+                                    'appt': appt,
+                                    'mode': 'complement',
+                                  },
+                                )?.then((_) => _loadProntuario()),
+                              ),
                             ),
                           ],
                         ),
@@ -747,6 +749,21 @@ class _AppointmentDetailViewState extends State<AppointmentDetailView> {
         ],
       ),
     );
+  }
+
+  /// Dois botões lado a lado; empilhados quando a fonte do aparelho é grande.
+  Widget _pair(BuildContext context, Widget a, Widget b) {
+    if (MediaQuery.textScalerOf(context).scale(14) > 16.5) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [a, const SizedBox(height: 8), b],
+      );
+    }
+    return Row(children: [
+      Expanded(child: a),
+      const SizedBox(width: 8),
+      Expanded(child: b),
+    ]);
   }
 
   Widget _dock(BuildContext context, Widget child) {
