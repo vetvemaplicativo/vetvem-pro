@@ -4,9 +4,12 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
-import '../../theme/app_theme.dart';
+import '../../theme/vv2/vv2_tokens.dart';
+import '../../theme/vv2/vv_icons.dart';
+import '../../widgets/vv_buttons.dart';
+import '../../widgets/vv_sheet.dart';
+import '../../widgets/vv_snack.dart';
 
 // Adicionais durante o atendimento: o profissional lança procedimentos extras (curativo, medicação,
 // vacina...) combinados com o tutor na hora e, no fim, gera UM QR PIX com o total. O tutor não
@@ -61,16 +64,20 @@ class ExtrasApi {
 }
 
 void _toast(String title, String msg, {bool error = false}) {
-  Get.snackbar(
-    title,
-    msg,
-    snackPosition: SnackPosition.TOP,
-    backgroundColor: error ? const Color(0xFFFEE2E2) : const Color(0xFFDCFCE7),
-    colorText: AppColors.textDark,
-    margin: const EdgeInsets.all(12),
-    duration: const Duration(seconds: 5),
-  );
+  vvSnack(title, msg,
+      kind: error ? VvSnackKind.error : VvSnackKind.success,
+      duration: const Duration(seconds: 5));
 }
+
+const _dangerFg = Color(0xFF9B2424);
+
+Widget _linkButton(String label, VoidCallback? onTap, {Color color = Vv2.primary}) => TextButton(
+      onPressed: onTap,
+      style: TextButton.styleFrom(
+          minimumSize: const Size(Vv2.tapMin, Vv2.tapMin), foregroundColor: color),
+      child: Text(label,
+          textAlign: TextAlign.center, style: Vv2.t(14, 20, 600, color: color)),
+    );
 
 class ExtrasSection extends StatefulWidget {
   final String appointmentId;
@@ -95,10 +102,7 @@ class _ExtrasSectionState extends State<ExtrasSection> {
       items.fold<double>(0, (s, i) => s + ((i['value'] as num?)?.toDouble() ?? 0));
 
   Future<void> _addItem(QueryDocumentSnapshot<Map<String, dynamic>>? draft) async {
-    final item = await showDialog<Map<String, dynamic>>(
-      context: context,
-      builder: (_) => const _ItemDialog(),
-    );
+    final item = await showVvSheet<Map<String, dynamic>>(context, (_) => const _ItemSheet());
     if (item == null) return;
     try {
       if (draft == null) {
@@ -143,19 +147,15 @@ class _ExtrasSectionState extends State<ExtrasSection> {
   }
 
   Future<void> _cancel(String extraId) async {
-    final ok = await Get.dialog<bool>(AlertDialog(
-      title: const Text('Cancelar adicionais?'),
-      content: const Text('Os itens serão descartados. Se o tutor já tiver pago o PIX, '
-          'o pagamento é reconhecido mesmo assim.'),
-      actions: [
-        TextButton(onPressed: () => Get.back(result: false), child: const Text('Voltar')),
-        TextButton(
-          onPressed: () => Get.back(result: true),
-          child: const Text('Cancelar adicionais', style: TextStyle(color: AppColors.error)),
-        ),
-      ],
-    ));
-    if (ok != true) return;
+    final ok = await vvConfirm(
+      context,
+      title: 'Cancelar adicionais?',
+      message: 'Os itens serão descartados. Se o tutor já tiver pago o PIX, '
+          'o pagamento é reconhecido mesmo assim.',
+      confirmLabel: 'Cancelar adicionais',
+      destructive: true,
+    );
+    if (!ok || !mounted) return;
     setState(() => _busy = true);
     final err = await ExtrasApi.cancel(widget.appointmentId, extraId);
     if (!mounted) return;
@@ -164,14 +164,8 @@ class _ExtrasSectionState extends State<ExtrasSection> {
   }
 
   void _showPix(String extraId) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-      builder: (_) => _PixSheet(appointmentId: widget.appointmentId, extraId: extraId),
-    );
+    showVvSheet<void>(
+        context, (_) => _PixSheet(appointmentId: widget.appointmentId, extraId: extraId));
   }
 
   @override
@@ -201,36 +195,33 @@ class _ExtrasSectionState extends State<ExtrasSection> {
           width: double.infinity,
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: const Color(0xFFE5E7EB)),
+            color: Vv2.surface,
+            borderRadius: BorderRadius.circular(Vv2.rCard),
+            boxShadow: Vv2.cardShadow,
           ),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Row(
                 children: [
                   Container(
-                    width: 40,
-                    height: 40,
+                    width: 44,
+                    height: 44,
                     decoration: BoxDecoration(
-                      color: AppColors.accent.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(10),
+                      color: Vv2.primaryContainer,
+                      borderRadius: BorderRadius.circular(Vv2.rControl),
                     ),
-                    child: const Icon(Icons.add_task_rounded, color: AppColors.accent, size: 20),
+                    child: const Center(child: VvIcon(VvFn.add, size: 22, color: Vv2.primary)),
                   ),
                   const SizedBox(width: 12),
-                  const Expanded(
-                    child: Text('Adicionais da consulta',
-                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textDark)),
-                  ),
+                  Expanded(child: Text('Adicionais da consulta', style: Vv2.t(16, 22, 700))),
                 ],
               ),
-              const SizedBox(height: 6),
-              const Text(
+              const SizedBox(height: 8),
+              Text(
                 'Procedimentos extras combinados com o tutor (curativo, medicação, vacina...). '
                 'Lance os itens e, no fim, gere um único QR PIX com o total.',
-                style: TextStyle(fontSize: 12, height: 1.4, color: AppColors.textMedium),
+                style: Vv2.t(13, 19, 400, color: Vv2.textSecondary),
               ),
 
               // Já pagos
@@ -245,14 +236,9 @@ class _ExtrasSectionState extends State<ExtrasSection> {
                 if (status == 'draft') ...[
                   for (var i = 0; i < items.length; i++)
                     _ItemRow(item: items[i], onRemove: _busy ? null : () => _removeItem(open!, i)),
-                  const SizedBox(height: 4),
                   Align(
                     alignment: Alignment.centerLeft,
-                    child: TextButton.icon(
-                      onPressed: _busy ? null : () => _addItem(open),
-                      icon: const Icon(Icons.add_rounded, size: 18),
-                      label: const Text('Adicionar item'),
-                    ),
+                    child: _linkButton('+ Adicionar item', _busy ? null : () => _addItem(open)),
                   ),
                   const SizedBox(height: 4),
                   _chargeButton(open.id, 'Gerar QR PIX · ${_brl(_sum(items))}'),
@@ -260,41 +246,30 @@ class _ExtrasSectionState extends State<ExtrasSection> {
                   for (final it in items) _ItemRow(item: it),
                   const SizedBox(height: 8),
                   Text('Aguardando pagamento · ${_brl((data['total'] as num?)?.toDouble() ?? _sum(items))}',
-                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFFD97706))),
+                      style: Vv2.t(14, 20, 700, color: const Color(0xFF704900))),
                   const SizedBox(height: 10),
                   _chargeButton(open.id, 'Mostrar QR PIX', show: true),
                   const SizedBox(height: 4),
-                  TextButton(
-                    onPressed: _busy ? null : () => _cancel(open!.id),
-                    child: const Text('Cancelar cobrança', style: TextStyle(color: AppColors.error)),
-                  ),
+                  _linkButton('Cancelar cobrança', _busy ? null : () => _cancel(open!.id),
+                      color: _dangerFg),
                 ] else ...[
                   // PIX vencido (ou cancelado no MP): os itens continuam, é só gerar outro QR.
                   for (final it in items) _ItemRow(item: it),
                   const SizedBox(height: 8),
-                  const Text('O PIX anterior venceu sem pagamento.',
-                      style: TextStyle(fontSize: 12, color: AppColors.textMedium)),
+                  Text('O PIX anterior venceu sem pagamento.',
+                      style: Vv2.t(13, 19, 400, color: Vv2.textSecondary)),
                   const SizedBox(height: 10),
                   _chargeButton(open.id, 'Gerar novo QR PIX · ${_brl(_sum(items))}'),
                   const SizedBox(height: 4),
-                  TextButton(
-                    onPressed: _busy ? null : () => _cancel(open!.id),
-                    child: const Text('Descartar itens', style: TextStyle(color: AppColors.error)),
-                  ),
+                  _linkButton('Descartar itens', _busy ? null : () => _cancel(open!.id),
+                      color: _dangerFg),
                 ],
               ] else ...[
-                const SizedBox(height: 8),
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton.icon(
-                    onPressed: _busy ? null : () => _addItem(null),
-                    icon: const Icon(Icons.add_rounded, size: 18),
-                    label: Text(paid.isEmpty ? 'Adicionar procedimento' : 'Adicionar outro procedimento'),
-                    style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    ),
-                  ),
+                const SizedBox(height: 12),
+                VvPillButton(
+                  label: paid.isEmpty ? 'Adicionar procedimento' : 'Adicionar outro procedimento',
+                  kind: VvPillKind.outlined,
+                  onTap: _busy ? null : () => _addItem(null),
                 ),
               ],
             ],
@@ -304,26 +279,11 @@ class _ExtrasSectionState extends State<ExtrasSection> {
     );
   }
 
-  Widget _chargeButton(String extraId, String label, {bool show = false}) {
-    return SizedBox(
-      width: double.infinity,
-      child: ElevatedButton.icon(
-        onPressed: _busy ? null : () => show ? _showPix(extraId) : _charge(extraId),
-        icon: _busy
-            ? const SizedBox(
-                width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-            : const Icon(Icons.qr_code_2_rounded, size: 20),
-        label: Text(label, style: const TextStyle(fontWeight: FontWeight.w700)),
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.accent,
-          foregroundColor: Colors.white,
-          elevation: 0,
-          padding: const EdgeInsets.symmetric(vertical: 14),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        ),
-      ),
-    );
-  }
+  Widget _chargeButton(String extraId, String label, {bool show = false}) => VvPillButton(
+        label: label,
+        loading: _busy,
+        onTap: _busy ? null : () => show ? _showPix(extraId) : _charge(extraId),
+      );
 }
 
 class _ItemRow extends StatelessWidget {
@@ -337,18 +297,14 @@ class _ItemRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         children: [
-          Expanded(
-            child: Text((item['name'] ?? '').toString(),
-                style: const TextStyle(fontSize: 13, color: AppColors.textDark)),
-          ),
-          Text(_brl((item['value'] as num?) ?? 0),
-              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textDark)),
+          Expanded(child: Text((item['name'] ?? '').toString(), style: Vv2.t(14, 20, 400))),
+          const SizedBox(width: 8),
+          Text(_brl((item['value'] as num?) ?? 0), style: Vv2.t(14, 20, 700)),
           if (onRemove != null)
             IconButton(
-              visualDensity: VisualDensity.compact,
               tooltip: 'Remover',
               onPressed: onRemove,
-              icon: const Icon(Icons.close_rounded, size: 18, color: AppColors.textMedium),
+              icon: const VvIcon(VvFn.close, size: 18, color: Vv2.textSecondary),
             ),
         ],
       ),
@@ -367,19 +323,20 @@ class _PaidBlock extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFFF0FDF4),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFBBF7D0)),
+        color: Vv2.successBg,
+        borderRadius: BorderRadius.circular(Vv2.rControl),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.check_circle_rounded, color: Color(0xFF16A34A), size: 18),
+              const Icon(Icons.check_circle_rounded, color: Vv2.successFg, size: 20),
               const SizedBox(width: 6),
-              Text('Pago · ${_brl(total)}',
-                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Color(0xFF16A34A))),
+              Expanded(
+                child: Text('Pago · ${_brl(total)}',
+                    style: Vv2.t(14, 20, 700, color: Vv2.successFg)),
+              ),
             ],
           ),
           const SizedBox(height: 4),
@@ -390,14 +347,14 @@ class _PaidBlock extends StatelessWidget {
   }
 }
 
-class _ItemDialog extends StatefulWidget {
-  const _ItemDialog();
+class _ItemSheet extends StatefulWidget {
+  const _ItemSheet();
 
   @override
-  State<_ItemDialog> createState() => _ItemDialogState();
+  State<_ItemSheet> createState() => _ItemSheetState();
 }
 
-class _ItemDialogState extends State<_ItemDialog> {
+class _ItemSheetState extends State<_ItemSheet> {
   final _name = TextEditingController();
   final _value = TextEditingController();
   String? _error;
@@ -417,36 +374,48 @@ class _ItemDialogState extends State<_ItemDialog> {
     Navigator.of(context).pop({'name': name, 'value': value});
   }
 
+  InputDecoration _deco(String label, String hint) {
+    OutlineInputBorder border(Color c, [double w = 1]) => OutlineInputBorder(
+        borderRadius: BorderRadius.circular(Vv2.rControl),
+        borderSide: BorderSide(color: c, width: w));
+    return InputDecoration(
+      labelText: label,
+      hintText: hint,
+      filled: true,
+      fillColor: Vv2.surface,
+      enabledBorder: border(Vv2.outline),
+      focusedBorder: border(Vv2.primary, 2),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('Adicionar procedimento'),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          TextField(
-            controller: _name,
-            autofocus: true,
-            maxLength: 80,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(labelText: 'Procedimento', hintText: 'Ex.: Curativo na orelha'),
-          ),
-          TextField(
-            controller: _value,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: const InputDecoration(labelText: 'Valor (R\$)', hintText: 'Ex.: 45,00'),
-            onSubmitted: (_) => _submit(),
-          ),
-          if (_error != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Text(_error!, style: const TextStyle(color: AppColors.error, fontSize: 12)),
-            ),
-        ],
-      ),
+    return VvSheet(
+      title: 'Adicionar procedimento',
       actions: [
-        TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancelar')),
-        ElevatedButton(onPressed: _submit, child: const Text('Adicionar')),
+        VvPillButton(label: 'Adicionar', onTap: _submit),
+        VvPillButton(
+            label: 'Cancelar',
+            kind: VvPillKind.outlined,
+            onTap: () => Navigator.of(context).pop()),
+      ],
+      children: [
+        TextField(
+          controller: _name,
+          autofocus: true,
+          maxLength: 80,
+          style: Vv2.t(16, 22, 400),
+          textCapitalization: TextCapitalization.sentences,
+          decoration: _deco('Procedimento', 'Ex.: Curativo na orelha'),
+        ),
+        TextField(
+          controller: _value,
+          style: Vv2.t(16, 22, 400),
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: _deco('Valor (R\$)', 'Ex.: 45,00'),
+          onSubmitted: (_) => _submit(),
+        ),
+        if (_error != null) Text(_error!, style: Vv2.t(13, 18, 600, color: _dangerFg)),
       ],
     );
   }
@@ -493,7 +462,10 @@ class _PixSheetState extends State<_PixSheet> {
       builder: (context, snap) {
         final d = snap.data?.data();
         if (d == null) {
-          return const SizedBox(height: 220, child: Center(child: CircularProgressIndicator()));
+          return const VvSheet(
+            title: 'Adicionais da consulta',
+            children: [SizedBox(height: 180, child: Center(child: CircularProgressIndicator()))],
+          );
         }
         final total = (d['total'] as num?)?.toDouble() ?? 0;
         if (d['status'] == 'paid') return _paid(total);
@@ -506,100 +478,64 @@ class _PixSheetState extends State<_PixSheet> {
         final mm = left.inMinutes.toString().padLeft(2, '0');
         final ss = (left.inSeconds % 60).toString().padLeft(2, '0');
 
-        return SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(24, 20, 24, 24 + MediaQuery.of(context).padding.bottom),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(color: const Color(0xFFE5E7EB), borderRadius: BorderRadius.circular(2)),
+        return VvSheet(
+          title: 'Adicionais da consulta',
+          actions: [
+            if (!expired && code.isNotEmpty)
+              VvPillButton(
+                label: _copied ? 'Código copiado' : 'Copiar código PIX (copia e cola)',
+                onTap: () async {
+                  await Clipboard.setData(ClipboardData(text: code));
+                  if (mounted) setState(() => _copied = true);
+                },
               ),
-              const SizedBox(height: 16),
-              const Text('Adicionais da consulta',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.textDark)),
-              const SizedBox(height: 4),
-              Text(_brl(total),
-                  style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: AppColors.textDark)),
-              const SizedBox(height: 14),
-              if (expired)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 24),
-                  child: Text('Este PIX venceu. Feche e gere um novo QR.',
-                      textAlign: TextAlign.center, style: TextStyle(color: AppColors.textMedium)),
-                )
-              else ...[
-                if (b64.isNotEmpty)
-                  Container(
+            VvPillButton(
+                label: 'Fechar',
+                kind: VvPillKind.outlined,
+                onTap: () => Navigator.of(context).pop()),
+          ],
+          children: [
+            Text(_brl(total), textAlign: TextAlign.center, style: Vv2.t(28, 36, 700)),
+            if (expired)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 24),
+                child: Text('Este PIX venceu. Feche e gere um novo QR.',
+                    textAlign: TextAlign.center,
+                    style: Vv2.t(14, 20, 400, color: Vv2.textSecondary)),
+              )
+            else ...[
+              if (b64.isNotEmpty)
+                Center(
+                  child: Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: const Color(0xFFE5E7EB)),
+                      borderRadius: BorderRadius.circular(Vv2.rControl),
+                      border: Border.all(color: Vv2.divider),
                     ),
-                    child: Image.memory(base64Decode(b64), width: 230, height: 230, gaplessPlayback: true),
+                    child: Image.memory(base64Decode(b64),
+                        width: 230, height: 230, gaplessPlayback: true),
                   ),
-                const SizedBox(height: 10),
-                const Text('Peça ao tutor para ler o QR com o app do banco.',
-                    textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: AppColors.textMedium)),
-                const SizedBox(height: 4),
-                Text('Vence em $mm:$ss',
-                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFFD97706))),
-                const SizedBox(height: 14),
-                if (code.isNotEmpty)
-                  SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton.icon(
-                      onPressed: () async {
-                        await Clipboard.setData(ClipboardData(text: code));
-                        if (mounted) setState(() => _copied = true);
-                      },
-                      icon: Icon(_copied ? Icons.check_rounded : Icons.copy_rounded, size: 18),
-                      label: Text(_copied ? 'Código copiado' : 'Copiar código PIX (copia e cola)'),
-                      style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      ),
-                    ),
-                  ),
-              ],
-              const SizedBox(height: 8),
-              TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Fechar')),
+                ),
+              Text('Peça ao tutor para ler o QR com o app do banco.',
+                  textAlign: TextAlign.center,
+                  style: Vv2.t(13, 19, 400, color: Vv2.textSecondary)),
+              Text('Vence em $mm:$ss',
+                  textAlign: TextAlign.center,
+                  style: Vv2.t(13, 19, 700, color: const Color(0xFF704900))),
             ],
-          ),
+          ],
         );
       },
     );
   }
 
   Widget _paid(double total) {
-    return Padding(
-      padding: EdgeInsets.fromLTRB(24, 32, 24, 24 + MediaQuery.of(context).padding.bottom),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.check_circle_rounded, color: Color(0xFF16A34A), size: 72),
-          const SizedBox(height: 12),
-          const Text('Pago ✅',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: Color(0xFF16A34A))),
-          const SizedBox(height: 6),
-          Text('${_brl(total)} recebidos. O repasse segue o prazo D+2 a partir de hoje.',
-              textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textMedium)),
-          const SizedBox(height: 18),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: () => Navigator.of(context).pop(),
-              style: ElevatedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              ),
-              child: const Text('Concluir'),
-            ),
-          ),
-        ],
-      ),
+    return VvSheet(
+      title: 'Pago ✅',
+      subtitle: '${_brl(total)} recebidos. O repasse segue o prazo D+2 a partir de hoje.',
+      actions: [VvPillButton(label: 'Concluir', onTap: () => Navigator.of(context).pop())],
+      children: const [Icon(Icons.check_circle_rounded, color: Vv2.successFg, size: 72)],
     );
   }
 }
