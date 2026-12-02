@@ -418,7 +418,7 @@ class _AppointmentDetailViewState extends State<AppointmentDetailView> {
                             appt['petSpecies'] == 'cat'
                                 ? Icons.pets
                                 : Icons.pets,
-                            const Color(0xFFFF6B2B)),
+                            Vv2.primary),
                         const SizedBox(width: 12),
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -518,7 +518,7 @@ class _AppointmentDetailViewState extends State<AppointmentDetailView> {
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          _InfoIcon(Icons.sticky_note_2_outlined, const Color(0xFFF59E0B)),
+                          _InfoIcon(Icons.sticky_note_2_outlined, const Color(0xFF704900)),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Column(
@@ -550,7 +550,7 @@ class _AppointmentDetailViewState extends State<AppointmentDetailView> {
                     final methodLabel =
                         isPix ? 'PIX' : (method.isEmpty ? 'Pagamento' : 'Cartão');
                     final icon = isPix ? Icons.pix_rounded : Icons.credit_card_rounded;
-                    final iconColor = isPix ? const Color(0xFF00B894) : const Color(0xFF6366F1);
+                    final iconColor = isPix ? Vv2.successFg : Vv2.primary;
 
                     // Calcula se D+2 já passou (consulta concluída + 2 dias)
                     bool doisDiasPassaram = false;
@@ -593,15 +593,15 @@ class _AppointmentDetailViewState extends State<AppointmentDetailView> {
                     } else if (isConfirmed) {
                       paymentLabel = '$methodLabel — pagamento confirmado';
                       subLabel = 'Repasse D+2 após conclusão da consulta';
-                      subColor = const Color(0xFF22C55E);
+                      subColor = Vv2.successFg;
                     } else if (doisDiasPassaram) {
                       paymentLabel = '$methodLabel — pagamento realizado';
                       subLabel = 'Repasse concluído';
-                      subColor = const Color(0xFF22C55E);
+                      subColor = Vv2.successFg;
                     } else {
                       paymentLabel = '$methodLabel — pagamento em processamento';
                       subLabel = 'Repasse em até D+2';
-                      subColor = const Color(0xFFF59E0B);
+                      subColor = const Color(0xFF704900);
                     }
 
                     return _SectionCard(
@@ -863,7 +863,7 @@ class _AppointmentDetailViewState extends State<AppointmentDetailView> {
                               'Editado após envio ao cliente',
                               style: TextStyle(
                                   fontSize: 12,
-                                  color: Color(0xFFF59E0B),
+                                  color: Color(0xFF704900),
                                   fontWeight: FontWeight.w600),
                             ),
                         ],
@@ -1153,14 +1153,14 @@ class _MultiPets extends StatelessWidget {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
           decoration: BoxDecoration(
-            color: const Color(0xFFFF6B2B).withValues(alpha: 0.12),
+            color: Vv2.primary.withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(6),
           ),
           child: Text('$count animais neste pedido',
               style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFFFF6B2B))),
+                  color: Vv2.primary)),
         ),
         const SizedBox(height: 6),
         for (final p in pets)
