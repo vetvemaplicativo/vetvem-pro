@@ -3,7 +3,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import '../../theme/app_theme.dart';
+import '../../theme/vv2/vv2_tokens.dart';
+import '../../theme/vv2/vv_icons.dart';
+import '../../widgets/vv_buttons.dart';
 import 'attachments_field.dart';
 import 'home_controller.dart';
 
@@ -79,47 +81,53 @@ class _ProntuarioFormViewState extends State<ProntuarioFormView> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
+    return Theme(
+      data: _formTheme(context),
+      child: Scaffold(
+      backgroundColor: Vv2.canvas,
       body: Column(
         children: [
           // Header
-          Material(
-            color: AppColors.primary,
+          Container(
+            width: double.infinity,
+            color: Vv2.brand,
             child: SafeArea(
               bottom: false,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(8, 8, 20, 20),
-                child: Row(
+                padding: const EdgeInsets.fromLTRB(Vv2.gutter, 12, Vv2.gutter, 20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    IconButton(
-                      icon: const Icon(Icons.arrow_back_ios_new,
-                          color: Colors.white, size: 20),
-                      onPressed: () => Get.back(),
-                    ),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            _mode == 'complement'
-                                ? 'Adicionar complemento'
-                                : _mode == 'edit'
-                                    ? 'Editar prontuário'
-                                    : 'Registro de prontuário',
-                              style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 17,
-                                  fontWeight: FontWeight.bold,
-                                  fontFamily: 'Poppins')),
-                          Text('${appt['pet']} · ${appt['service']}',
-                              style: const TextStyle(
-                                  color: Colors.white70,
-                                  fontSize: 12,
-                                  fontFamily: 'Poppins')),
-                        ],
+                    Semantics(
+                      button: true,
+                      label: 'Voltar',
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => Get.back(),
+                        child: Container(
+                          width: Vv2.tapMin,
+                          height: Vv2.tapMin,
+                          decoration: const BoxDecoration(
+                              color: Vv2.surface, shape: BoxShape.circle),
+                          child: const Center(
+                              child: VvIcon(VvFn.back, size: 20, color: Vv2.primary)),
+                        ),
                       ),
                     ),
+                    const SizedBox(height: 12),
+                    Semantics(
+                      header: true,
+                      child: Text(
+                          _mode == 'complement'
+                              ? 'Adicionar complemento'
+                              : _mode == 'edit'
+                                  ? 'Editar prontuário'
+                                  : 'Registro de prontuário',
+                          style: Vv2.t(24, 32, 700, color: Vv2.onBrand)),
+                    ),
+                    const SizedBox(height: 4),
+                    Text('${appt['pet']} · ${appt['service']}',
+                        style: Vv2.t(14, 20, 400, color: Vv2.onBrand)),
                   ],
                 ),
               ),
@@ -133,86 +141,29 @@ class _ProntuarioFormViewState extends State<ProntuarioFormView> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Info da consulta
-                  Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: AppColors.primary.withValues(alpha: 0.06),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                          color: AppColors.primary.withValues(alpha: 0.2)),
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.pets_rounded,
-                            color: AppColors.primary, size: 20),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            '${appt['pet']} · Tutor: ${appt['owner']}',
-                            style: const TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.primary),
-                          ),
-                        ),
-                      ],
-                    ),
+                  _Banner(
+                    bg: Vv2.primaryContainer,
+                    fg: Vv2.onPrimaryContainer,
+                    icon: VvFn.petFallback,
+                    text: '${appt['pet']} · Tutor: ${appt['owner']}',
                   ),
                   const SizedBox(height: 12),
 
                   // Aviso de edição
                   if (_mode == 'edit')
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFFEF3C7),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                            color: const Color(0xFFF59E0B)
-                                .withValues(alpha: 0.4)),
-                      ),
-                      child: const Row(
-                        children: [
-                          Icon(Icons.info_outline,
-                              size: 16, color: Color(0xFFD97706)),
-                          SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              'A edição ficará registrada para o cliente como "prontuário atualizado".',
-                              style: TextStyle(
-                                  fontSize: 12,
-                                  color: Color(0xFF92400E)),
-                            ),
-                          ),
-                        ],
-                      ),
+                    const _Banner(
+                      bg: Color(0xFFFFF4D8),
+                      fg: Color(0xFF704900),
+                      icon: VvFn.edit,
+                      text: 'A edição ficará registrada para o cliente como "prontuário atualizado".',
                     ),
 
                   if (_mode == 'complement') ...[
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFF5F3FF),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                            color: const Color(0xFF8B5CF6)
-                                .withValues(alpha: 0.3)),
-                      ),
-                      child: const Row(
-                        children: [
-                          Icon(Icons.add_comment_rounded,
-                              size: 16, color: Color(0xFF8B5CF6)),
-                          SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              'O complemento é anexado ao prontuário original sem alterá-lo.',
-                              style: TextStyle(
-                                  fontSize: 12,
-                                  color: Color(0xFF5B21B6)),
-                            ),
-                          ),
-                        ],
-                      ),
+                    const _Banner(
+                      bg: Vv2.secondaryContainer,
+                      fg: Vv2.onPrimaryContainer,
+                      icon: VvFn.addendum,
+                      text: 'O complemento é anexado ao prontuário original sem alterá-lo.',
                     ),
                     const SizedBox(height: 16),
                     const _SectionLabel('Texto do complemento'),
@@ -246,8 +197,10 @@ class _ProntuarioFormViewState extends State<ProntuarioFormView> {
                     ],
                     decoration: const InputDecoration(
                       hintText: 'Ex: 9.5',
-                      prefixIcon: Icon(Icons.monitor_weight_outlined,
-                          color: AppColors.textLight, size: 20),
+                      prefixIcon: Padding(
+                        padding: EdgeInsets.all(14),
+                        child: VvIcon(VvFn.weight, size: 20, color: Vv2.outline),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 24),
@@ -262,8 +215,8 @@ class _ProntuarioFormViewState extends State<ProntuarioFormView> {
                         icon: const Icon(Icons.add, size: 16),
                         label: const Text('Adicionar'),
                         style: TextButton.styleFrom(
-                            foregroundColor: AppColors.primary,
-                            padding: EdgeInsets.zero),
+                            foregroundColor: Vv2.primary,
+                            minimumSize: const Size(Vv2.tapMin, Vv2.tapMin)),
                       ),
                     ],
                   ),
@@ -289,8 +242,8 @@ class _ProntuarioFormViewState extends State<ProntuarioFormView> {
                         icon: const Icon(Icons.add, size: 16),
                         label: const Text('Adicionar'),
                         style: TextButton.styleFrom(
-                            foregroundColor: AppColors.primary,
-                            padding: EdgeInsets.zero),
+                            foregroundColor: Vv2.primary,
+                            minimumSize: const Size(Vv2.tapMin, Vv2.tapMin)),
                       ),
                     ],
                   ),
@@ -325,7 +278,7 @@ class _ProntuarioFormViewState extends State<ProntuarioFormView> {
                   const _SectionLabel('Anexos (opcional)'),
                   const SizedBox(height: 4),
                   const Text('Receita, exame, foto... o tutor abre pelo app.',
-                      style: TextStyle(fontSize: 12, color: AppColors.textLight)),
+                      style: TextStyle(fontSize: 13, color: Vv2.textSecondary)),
                   const SizedBox(height: 8),
                   _anexosField(),
                   const SizedBox(height: 32),
@@ -337,101 +290,58 @@ class _ProntuarioFormViewState extends State<ProntuarioFormView> {
 
           // Botões
           Container(
-            padding: EdgeInsets.fromLTRB(
-                20, 12, 20, 12 + MediaQuery.of(context).padding.bottom),
+            padding: EdgeInsets.fromLTRB(Vv2.gutter, 12, Vv2.gutter,
+                12 + MediaQuery.of(context).padding.bottom),
             decoration: const BoxDecoration(
-              color: Colors.white,
-              border: Border(top: BorderSide(color: Color(0xFFE5E7EB))),
+              color: Vv2.surface,
+              boxShadow: Vv2.overlayShadow,
             ),
-            child: _mode == 'complement'
-                ? Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      ElevatedButton.icon(
-                        onPressed:
-                            (_saving || _uploading) ? null : () => _save(sendToClient: true),
-                        icon: _saving
-                            ? const SizedBox(
-                                width: 18,
-                                height: 18,
-                                child: CircularProgressIndicator(
-                                    strokeWidth: 2, color: Colors.white))
-                            : const Icon(Icons.send_rounded, size: 18),
-                        label: Text(_saving
-                            ? 'Salvando...'
-                            : 'Enviar complemento ao cliente'),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF8B5CF6),
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12)),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      OutlinedButton.icon(
-                        onPressed: (_saving || _uploading)
-                            ? null
-                            : () => _save(sendToClient: false),
-                        icon: const Icon(Icons.save_outlined, size: 18),
-                        label: const Text('Salvar sem enviar'),
-                        style: OutlinedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12)),
-                          foregroundColor: const Color(0xFF8B5CF6),
-                          side:
-                              const BorderSide(color: Color(0xFF8B5CF6)),
-                        ),
-                      ),
-                    ],
-                  )
-                : Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      ElevatedButton.icon(
-                        onPressed: (_saving || _uploading)
-                            ? null
-                            : () => _save(sendToClient: true),
-                        icon: _saving
-                            ? const SizedBox(
-                                width: 18,
-                                height: 18,
-                                child: CircularProgressIndicator(
-                                    strokeWidth: 2, color: Colors.white))
-                            : const Icon(Icons.send_rounded, size: 18),
-                        label: Text(_saving
-                            ? 'Salvando...'
-                            : _mode == 'edit'
-                                ? 'Salvar edição e enviar ao cliente'
-                                : 'Salvar e enviar ao cliente'),
-                        style: ElevatedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12)),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      OutlinedButton.icon(
-                        onPressed: (_saving || _uploading)
-                            ? null
-                            : () => _save(sendToClient: false),
-                        icon: const Icon(Icons.save_outlined, size: 18),
-                        label: Text(_mode == 'edit'
-                            ? 'Salvar edição sem enviar'
-                            : 'Salvar sem enviar'),
-                        style: OutlinedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12)),
-                          foregroundColor: AppColors.primary,
-                          side: const BorderSide(color: AppColors.primary),
-                        ),
-                      ),
-                    ],
-                  ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                VvPillButton(
+                  label: _saving
+                      ? 'Salvando...'
+                      : _mode == 'complement'
+                          ? 'Enviar complemento ao cliente'
+                          : _mode == 'edit'
+                              ? 'Salvar edição e enviar ao cliente'
+                              : 'Salvar e enviar ao cliente',
+                  loading: _saving,
+                  onTap: (_saving || _uploading) ? null : () => _save(sendToClient: true),
+                ),
+                const SizedBox(height: 8),
+                VvPillButton(
+                  label: _mode == 'edit' ? 'Salvar edição sem enviar' : 'Salvar sem enviar',
+                  kind: VvPillKind.outlined,
+                  onTap: (_saving || _uploading) ? null : () => _save(sendToClient: false),
+                ),
+              ],
+            ),
           ),
         ],
+      ),
+      ),
+    );
+  }
+
+  /// Campos e textos desta tela no padrão novo, sem mexer no tema global.
+  ThemeData _formTheme(BuildContext context) {
+    final base = Theme.of(context);
+    OutlineInputBorder border(Color c, [double w = 1]) => OutlineInputBorder(
+        borderRadius: BorderRadius.circular(Vv2.rControl),
+        borderSide: BorderSide(color: c, width: w));
+    return base.copyWith(
+      textTheme: base.textTheme.apply(fontFamily: Vv2.fontFamily),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: Vv2.surface,
+        hintStyle: Vv2.t(14, 20, 400, color: Vv2.outline),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+        border: border(Vv2.divider),
+        enabledBorder: border(Vv2.divider),
+        focusedBorder: border(Vv2.primary, 2),
       ),
     );
   }
@@ -571,34 +481,16 @@ class _VacinaFormState extends State<_VacinaForm> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(12),
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF22C55E).withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-            color: const Color(0xFF22C55E).withValues(alpha: 0.3)),
+        color: Vv2.surface,
+        borderRadius: BorderRadius.circular(Vv2.rCard),
+        boxShadow: Vv2.cardShadow,
       ),
       child: Column(
         children: [
-          Row(
-            children: [
-              const Icon(Icons.vaccines_outlined,
-                  color: Color(0xFF22C55E), size: 16),
-              const SizedBox(width: 8),
-              const Expanded(
-                child: Text('Vacina',
-                    style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: Color(0xFF22C55E))),
-              ),
-              GestureDetector(
-                  onTap: widget.onRemove,
-                  child: const Icon(Icons.close,
-                      size: 18, color: AppColors.textLight)),
-            ],
-          ),
+          _CardTitle(icon: VvFn.vaccine, label: 'Vacina', onRemove: widget.onRemove),
           const SizedBox(height: 8),
           TextField(
             controller: _nomeCtrl,
@@ -669,34 +561,16 @@ class _MedicamentoFormState extends State<_MedicamentoForm> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(12),
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF3B82F6).withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-            color: const Color(0xFF3B82F6).withValues(alpha: 0.3)),
+        color: Vv2.surface,
+        borderRadius: BorderRadius.circular(Vv2.rCard),
+        boxShadow: Vv2.cardShadow,
       ),
       child: Column(
         children: [
-          Row(
-            children: [
-              const Icon(Icons.medication_outlined,
-                  color: Color(0xFF3B82F6), size: 16),
-              const SizedBox(width: 8),
-              const Expanded(
-                child: Text('Medicamento',
-                    style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: Color(0xFF3B82F6))),
-              ),
-              GestureDetector(
-                  onTap: widget.onRemove,
-                  child: const Icon(Icons.close,
-                      size: 18, color: AppColors.textLight)),
-            ],
-          ),
+          _CardTitle(icon: VvFn.medication, label: 'Medicamento', onRemove: widget.onRemove),
           const SizedBox(height: 8),
           TextField(
             controller: _nomeCtrl,
@@ -704,27 +578,26 @@ class _MedicamentoFormState extends State<_MedicamentoForm> {
             decoration: const InputDecoration(hintText: 'Nome (ex: Apoquel)'),
           ),
           const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _dosagemCtrl,
-                  onChanged: (v) => widget.med.dosagem = v,
-                  decoration:
-                      const InputDecoration(hintText: 'Dosagem (ex: 5mg)'),
-                ),
-              ),
+          LayoutBuilder(builder: (context, box) {
+            final dose = TextField(
+              controller: _dosagemCtrl,
+              onChanged: (v) => widget.med.dosagem = v,
+              decoration: const InputDecoration(hintText: 'Dosagem (ex: 5mg)'),
+            );
+            final freq = TextField(
+              controller: _freqCtrl,
+              onChanged: (v) => widget.med.frequencia = v,
+              decoration: const InputDecoration(hintText: 'Freq. (ex: 2x/dia)'),
+            );
+            if (MediaQuery.textScalerOf(context).scale(14) > 16.5) {
+              return Column(children: [dose, const SizedBox(height: 8), freq]);
+            }
+            return Row(children: [
+              Expanded(child: dose),
               const SizedBox(width: 8),
-              Expanded(
-                child: TextField(
-                  controller: _freqCtrl,
-                  onChanged: (v) => widget.med.frequencia = v,
-                  decoration:
-                      const InputDecoration(hintText: 'Freq. (ex: 2x/dia)'),
-                ),
-              ),
-            ],
-          ),
+              Expanded(child: freq),
+            ]);
+          }),
           const SizedBox(height: 8),
           TextField(
             controller: _durCtrl,
@@ -753,11 +626,8 @@ class _SectionLabel extends StatelessWidget {
   const _SectionLabel(this.text);
 
   @override
-  Widget build(BuildContext context) => Text(text,
-      style: const TextStyle(
-          fontSize: 13,
-          fontWeight: FontWeight.w600,
-          color: AppColors.textMedium));
+  Widget build(BuildContext context) =>
+      Semantics(header: true, child: Text(text, style: Vv2.t(16, 22, 700)));
 }
 
 class _EmptyHint extends StatelessWidget {
@@ -767,10 +637,49 @@ class _EmptyHint extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(bottom: 8),
-        child: Text(text,
-            style: const TextStyle(
-                fontSize: 12,
-                color: AppColors.textLight,
-                fontStyle: FontStyle.italic)),
+        child: Text(text, style: Vv2.t(13, 19, 400, color: Vv2.textSecondary)),
+      );
+}
+
+class _Banner extends StatelessWidget {
+  final Color bg, fg;
+  final VvFn icon;
+  final String text;
+  const _Banner({required this.bg, required this.fg, required this.icon, required this.text});
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+            color: bg, borderRadius: BorderRadius.circular(Vv2.rControl)),
+        child: Row(
+          children: [
+            VvIcon(icon, size: 22, color: fg),
+            const SizedBox(width: 10),
+            Expanded(child: Text(text, style: Vv2.t(13, 19, 600, color: fg))),
+          ],
+        ),
+      );
+}
+
+class _CardTitle extends StatelessWidget {
+  final VvFn icon;
+  final String label;
+  final VoidCallback onRemove;
+  const _CardTitle({required this.icon, required this.label, required this.onRemove});
+
+  @override
+  Widget build(BuildContext context) => Row(
+        children: [
+          VvIcon(icon, size: 20, color: Vv2.primary),
+          const SizedBox(width: 8),
+          Expanded(child: Text(label, style: Vv2.t(14, 20, 700, color: Vv2.primary))),
+          IconButton(
+            tooltip: 'Remover',
+            onPressed: onRemove,
+            icon: const VvIcon(VvFn.close, size: 18, color: Vv2.textSecondary),
+          ),
+        ],
       );
 }

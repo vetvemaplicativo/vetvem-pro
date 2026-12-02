@@ -7,7 +7,10 @@ import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
-import '../../theme/app_theme.dart';
+import '../../theme/vv2/vv2_tokens.dart';
+import '../../theme/vv2/vv_icons.dart';
+import '../../widgets/vv_buttons.dart';
+import '../../widgets/vv_sheet.dart';
 
 /// Máximo de arquivos por prontuário/complemento e tamanho de cada um (as regras do Storage
 /// também limitam a 10 MB e só aceitam imagem ou PDF).
@@ -117,37 +120,21 @@ class _AttachmentsFieldState extends State<AttachmentsField> {
   }
 
   void _chooser() {
-    showModalBottomSheet<void>(
-      context: context,
-      builder: (ctx) => SafeArea(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          ListTile(
-            leading: const Icon(Icons.photo_camera_outlined),
-            title: const Text('Tirar foto'),
+    showVvSheet<void>(context, (ctx) {
+      Widget option(String label, VvFn icon, VoidCallback pick) => VvInfoCard(
+            label: label,
+            leading: VvIcon(icon, size: 22, color: Vv2.primary),
             onTap: () {
               Navigator.pop(ctx);
-              _pickImage(ImageSource.camera);
+              pick();
             },
-          ),
-          ListTile(
-            leading: const Icon(Icons.photo_library_outlined),
-            title: const Text('Escolher da galeria'),
-            onTap: () {
-              Navigator.pop(ctx);
-              _pickImage(ImageSource.gallery);
-            },
-          ),
-          ListTile(
-            leading: const Icon(Icons.picture_as_pdf_outlined),
-            title: const Text('Arquivo PDF'),
-            onTap: () {
-              Navigator.pop(ctx);
-              _pickPdf();
-            },
-          ),
-        ]),
-      ),
-    );
+          );
+      return VvSheet(title: 'Anexar arquivo', children: [
+        option('Tirar foto', VvFn.camera, () => _pickImage(ImageSource.camera)),
+        option('Escolher da galeria', VvFn.gallery, () => _pickImage(ImageSource.gallery)),
+        option('Arquivo PDF', VvFn.pdf, () => _pickPdf()),
+      ]);
+    });
   }
 
   String _sizeLabel(int bytes) => bytes >= 1024 * 1024
@@ -165,15 +152,15 @@ class _AttachmentsFieldState extends State<AttachmentsField> {
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: const Color(0xFFE5E7EB)),
+              borderRadius: BorderRadius.circular(Vv2.rControl),
+              border: Border.all(color: Vv2.divider),
             ),
             child: Row(children: [
               Icon(
                 (widget.items[i]['type'] as String? ?? '') == 'application/pdf'
                     ? Icons.picture_as_pdf_outlined
                     : Icons.image_outlined,
-                color: AppColors.primary,
+                color: Vv2.primary,
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -182,7 +169,7 @@ class _AttachmentsFieldState extends State<AttachmentsField> {
                       maxLines: 1, overflow: TextOverflow.ellipsis,
                       style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                   Text(_sizeLabel((widget.items[i]['size'] as num?)?.toInt() ?? 0),
-                      style: const TextStyle(fontSize: 11, color: AppColors.textLight)),
+                      style: const TextStyle(fontSize: 11, color: Vv2.textSecondary)),
                 ]),
               ),
               IconButton(
@@ -198,7 +185,7 @@ class _AttachmentsFieldState extends State<AttachmentsField> {
             child: Row(children: [
               SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
               SizedBox(width: 10),
-              Text('Enviando arquivo…', style: TextStyle(fontSize: 12, color: AppColors.textMedium)),
+              Text('Enviando arquivo…', style: TextStyle(fontSize: 12, color: Vv2.textSecondary)),
             ]),
           ),
         if (_error != null)
@@ -206,16 +193,12 @@ class _AttachmentsFieldState extends State<AttachmentsField> {
             padding: const EdgeInsets.only(bottom: 8),
             child: Text(_error!, style: const TextStyle(fontSize: 12, color: Colors.red)),
           ),
-        OutlinedButton.icon(
-          onPressed: _full ? null : _chooser,
-          icon: const Icon(Icons.attach_file, size: 18),
-          label: Text(_full
+        VvPillButton(
+          label: _full
               ? 'Limite de $kMaxAnexos arquivos'
-              : 'Anexar foto ou PDF (${widget.items.length}/$kMaxAnexos)'),
-          style: OutlinedButton.styleFrom(
-            foregroundColor: AppColors.primary,
-            side: const BorderSide(color: AppColors.primary),
-          ),
+              : 'Anexar foto ou PDF (${widget.items.length}/$kMaxAnexos)',
+          kind: VvPillKind.outlined,
+          onTap: _full ? null : _chooser,
         ),
       ],
     );
@@ -256,7 +239,7 @@ class AnexosLinks extends StatelessWidget {
                   ? Icons.picture_as_pdf_outlined
                   : Icons.image_outlined,
               size: 16,
-              color: AppColors.primary,
+              color: Vv2.primary,
             ),
             label: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 200),
