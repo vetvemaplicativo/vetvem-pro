@@ -64,6 +64,8 @@ ThemeData vvScreenTheme(BuildContext context) {
       borderRadius: BorderRadius.circular(Vv2.rControl),
       borderSide: BorderSide(color: c, width: w));
   return base.copyWith(
+    // cor do brilho ao chegar no fim da rolagem
+    colorScheme: base.colorScheme.copyWith(secondary: Vv2.brand),
     textTheme: base.textTheme.apply(fontFamily: Vv2.fontFamily),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,

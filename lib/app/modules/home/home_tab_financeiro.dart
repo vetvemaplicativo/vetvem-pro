@@ -11,7 +11,9 @@ class _FinanceiroTab extends GetView<HomeController> {
         children: [
           const VvPageHeader('Financeiro'),
           Expanded(
-            child: DefaultTextStyle.merge(
+            child: Theme(
+              data: vvScreenTheme(context),
+              child: DefaultTextStyle.merge(
               style: const TextStyle(fontFamily: Vv2.fontFamily),
               child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(
@@ -55,6 +57,7 @@ class _FinanceiroTab extends GetView<HomeController> {
             const Center(
               child: Text(
                 'Valores líquidos — a taxa do app já está descontada',
+                textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 12, color: Vv2.textSecondary),
               ),
             ),
@@ -123,7 +126,8 @@ class _FinanceiroTab extends GetView<HomeController> {
                 TextButton.icon(
                   onPressed: () => _showPixSheet(context),
                   icon: const Icon(Icons.add, size: 16),
-                  label: const Text('Adicionar'),
+                  label: Text('Adicionar',
+                      style: Vv2.t(14, 20, 600, color: Vv2.primary)),
                   style: TextButton.styleFrom(
                       foregroundColor: Vv2.primary),
                 ),
@@ -154,6 +158,7 @@ class _FinanceiroTab extends GetView<HomeController> {
           ],
         ),
       ),
+            ),
             ),
           ),
         ],

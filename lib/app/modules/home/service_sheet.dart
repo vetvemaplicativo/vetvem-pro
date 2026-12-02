@@ -161,14 +161,17 @@ class _ServiceSheetState extends State<ServiceSheet> {
 
   Widget _switch(String title, String subtitle, bool value,
           ValueChanged<bool> onChanged) =>
-      SwitchListTile(
-        contentPadding: EdgeInsets.zero,
-        value: value,
-        activeThumbColor: Vv2.primary,
-        onChanged: onChanged,
-        title: Text(title, style: Vv2.t(15, 20, 600)),
-        subtitle: Text(subtitle,
-            style: Vv2.t(13, 18, 400, color: Vv2.textSecondary)),
+      Material(
+        type: MaterialType.transparency,
+        child: SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          value: value,
+          activeThumbColor: Vv2.primary,
+          onChanged: onChanged,
+          title: Text(title, style: Vv2.t(15, 20, 600)),
+          subtitle: Text(subtitle,
+              style: Vv2.t(13, 18, 400, color: Vv2.textSecondary)),
+        ),
       );
 
   Widget _unitField() => Container(

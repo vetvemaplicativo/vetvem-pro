@@ -143,7 +143,8 @@ class _ServicosTab extends StatelessWidget {
         backgroundColor: Vv2.primary,
         icon: const VvIcon(VvFn.add, size: 20, color: Vv2.onPrimary),
         label: Text('Novo serviço',
-            style: Vv2.t(15, 20, 700, color: Vv2.onPrimary)),
+            style: Vv2.t(15, 20, 700, color: Vv2.onPrimary)
+                .copyWith(letterSpacing: 0)),
       ),
     );
   }

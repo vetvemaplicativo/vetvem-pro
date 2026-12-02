@@ -406,15 +406,13 @@ class _CityCardState extends State<_CityCard> {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    SizedBox(
-                      width: 48,
-                      height: 48,
-                      child: IconButton.filled(
-                        style: IconButton.styleFrom(
-                          backgroundColor: Vv2.primary,
-                          foregroundColor: Colors.white,
-                        ),
-                        icon: const Icon(Icons.add),
+                    Material(
+                      color: Vv2.primary,
+                      shape: const CircleBorder(),
+                      child: IconButton(
+                        constraints: const BoxConstraints(
+                            minWidth: Vv2.tapMin, minHeight: Vv2.tapMin),
+                        icon: const Icon(Icons.add, color: Vv2.onPrimary),
                         tooltip: 'Adicionar bairro',
                         onPressed: _add,
                       ),
