@@ -18,7 +18,16 @@ class RegisterView extends GetView<RegisterController> {
   @override
   Widget build(BuildContext context) {
     final c = controller;
-    return Theme(
+    // O "voltar" do Android faz o mesmo que a seta: retorna um passo.
+    void goBack() => c.currentStep.value > 0
+        ? c.prevStep()
+        : (c.isSocial.value ? c.cancelSocial() : Get.back());
+    return Obx(() => PopScope(
+      canPop: c.currentStep.value == 0 && !c.isSocial.value,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) goBack();
+      },
+      child: Theme(
       data: vvScreenTheme(context),
       child: Scaffold(
       backgroundColor: Vv2.canvas,
@@ -40,9 +49,7 @@ class RegisterView extends GetView<RegisterController> {
                       label: 'Voltar',
                       child: GestureDetector(
                         behavior: HitTestBehavior.opaque,
-                        onTap: () => c.currentStep.value > 0
-                            ? c.prevStep()
-                            : (c.isSocial.value ? c.cancelSocial() : Get.back()),
+                        onTap: goBack,
                         child: Container(
                           width: Vv2.tapMin,
                           height: Vv2.tapMin,
@@ -106,7 +113,7 @@ class RegisterView extends GetView<RegisterController> {
         ],
       ),
       ),
-    );
+    )));
   }
 
   String _stepTitle(int step) => const [
