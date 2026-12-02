@@ -446,7 +446,7 @@ class _Step4 extends StatelessWidget {
   Widget build(BuildContext context) {
     return _StepScaffold(
       onNext: c.nextStep,
-      buttonLabel: 'Finalizar cadastro',
+      buttonLabel: 'Continuar',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
