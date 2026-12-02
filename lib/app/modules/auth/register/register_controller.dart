@@ -9,6 +9,7 @@ import '../../../routes/app_routes.dart';
 import '../../../services/analytics_service.dart';
 import '../../../services/taxonomy_service.dart';
 import '../../terms/terms_content.dart';
+import '../../../widgets/vv_snack.dart';
 
 class RegisterController extends GetxController {
   final currentStep = 0.obs;
@@ -216,15 +217,13 @@ class RegisterController extends GetxController {
       _snack(
         title: 'Documento anexado',
         message: 'Será enviado ao criar sua conta e analisado em até 24h.',
-        icon: Icons.check_circle_outline,
-        color: const Color(0xFF22C55E),
+        kind: VvSnackKind.success,
       );
     } catch (_) {
       _snack(
         title: 'Erro',
         message: 'Não foi possível abrir a foto. Verifique as permissões.',
-        icon: Icons.error_outline_rounded,
-        color: const Color(0xFFEA4335),
+        kind: VvSnackKind.error,
       );
     }
   }
@@ -300,45 +299,16 @@ class RegisterController extends GetxController {
     _snack(
       title: 'Atenção',
       message: message,
-      icon: Icons.info_outline_rounded,
-      color: const Color(0xFFF59E0B),
+      kind: VvSnackKind.attention,
     );
   }
 
   void _snack({
     required String title,
     required String message,
-    required IconData icon,
-    required Color color,
-  }) {
-    Get.snackbar(
-      title,
-      message,
-      snackPosition: SnackPosition.TOP,
-      backgroundColor: Colors.white,
-      colorText: const Color(0xFF111827),
-      margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-      borderRadius: 14,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      duration: const Duration(seconds: 3),
-      icon: Container(
-        width: 36,
-        height: 36,
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.12),
-          shape: BoxShape.circle,
-        ),
-        child: Icon(icon, color: color, size: 20),
-      ),
-      boxShadows: [
-        BoxShadow(
-          color: Colors.black.withValues(alpha: 0.08),
-          blurRadius: 16,
-          offset: const Offset(0, 4),
-        ),
-      ],
-    );
-  }
+    required VvSnackKind kind,
+  }) =>
+      vvSnack(title, message, kind: kind);
 
   /// CPF válido: 11 dígitos, não repetidos, com os 2 dígitos verificadores corretos.
   static bool isValidCpf(String raw) {
@@ -415,8 +385,7 @@ class RegisterController extends GetxController {
       _snack(
         title: 'Erro ao salvar cadastro',
         message: 'Não foi possível concluir. Verifique sua internet e tente novamente.',
-        icon: Icons.wifi_off_rounded,
-        color: const Color(0xFFEA4335),
+        kind: VvSnackKind.error,
       );
     } finally {
       isSubmitting.value = false;
@@ -435,8 +404,7 @@ class RegisterController extends GetxController {
       _snack(
         title: 'Erro no cadastro',
         message: _mapFirebaseError(e),
-        icon: Icons.error_outline_rounded,
-        color: const Color(0xFFEA4335),
+        kind: VvSnackKind.error,
       );
       isSubmitting.value = false;
       return;
@@ -444,8 +412,7 @@ class RegisterController extends GetxController {
       _snack(
         title: 'Erro',
         message: 'Sem conexão. Verifique sua internet.',
-        icon: Icons.wifi_off_rounded,
-        color: const Color(0xFFEA4335),
+        kind: VvSnackKind.error,
       );
       isSubmitting.value = false;
       return;
@@ -489,8 +456,7 @@ class RegisterController extends GetxController {
       _snack(
         title: 'Erro ao salvar cadastro',
         message: 'Não foi possível concluir. Verifique sua internet e tente novamente.',
-        icon: Icons.wifi_off_rounded,
-        color: const Color(0xFFEA4335),
+        kind: VvSnackKind.error,
       );
     } finally {
       isSubmitting.value = false;

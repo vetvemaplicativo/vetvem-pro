@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../../theme/app_theme.dart';
+import '../../theme/vv2/vv2_tokens.dart';
 import 'splash_controller.dart';
 
 class SplashView extends GetView<SplashController> {
@@ -9,7 +9,7 @@ class SplashView extends GetView<SplashController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.primary,
+      backgroundColor: Vv2.brand,
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -18,7 +18,7 @@ class SplashView extends GetView<SplashController> {
               width: 130,
               height: 130,
               decoration: BoxDecoration(
-                color: AppColors.primary,
+                color: Vv2.brand,
                 borderRadius: BorderRadius.circular(30),
                 image: const DecorationImage(
                   image: AssetImage('assets/icons/icon_dark.png'),
@@ -27,24 +27,11 @@ class SplashView extends GetView<SplashController> {
               ),
             ),
             const SizedBox(height: 20),
-            const Text(
-              'VetVem Pro',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 30,
-                fontWeight: FontWeight.bold,
-                fontFamily: 'Poppins',
-              ),
-            ),
+            Text('VetVem Pro', style: Vv2.t(30, 38, 800, color: Vv2.onBrand)),
             const SizedBox(height: 6),
-            Text(
-              'Painel do profissional',
-              style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.8),
-                fontSize: 14,
-                fontFamily: 'Poppins',
-              ),
-            ),
+            Text('Painel do profissional',
+                textAlign: TextAlign.center,
+                style: Vv2.t(15, 22, 500, color: Vv2.onBrand)),
             const SizedBox(height: 48),
             SizedBox(
               width: 28,

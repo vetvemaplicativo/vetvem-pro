@@ -3,7 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
-import '../../../theme/app_theme.dart';
+import '../../../theme/vv2/vv2_tokens.dart';
+import '../../../theme/vv2/vv_icons.dart';
+import '../../../widgets/vv_buttons.dart';
+import '../../../widgets/vv_chip.dart';
+import '../../../widgets/vv_page.dart';
+import '../../../widgets/vv_sheet.dart';
 import '../../terms/terms_content.dart';
 import 'register_controller.dart';
 
@@ -13,65 +18,74 @@ class RegisterView extends GetView<RegisterController> {
   @override
   Widget build(BuildContext context) {
     final c = controller;
-    return Scaffold(
-      backgroundColor: AppColors.background,
+    return Theme(
+      data: vvScreenTheme(context),
+      child: Scaffold(
+      backgroundColor: Vv2.canvas,
       body: Column(
         children: [
-          Material(
-            color: AppColors.primary,
+          Container(
+            width: double.infinity,
+            color: Vv2.brand,
             child: SafeArea(
               bottom: false,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(8, 8, 24, 20),
+                padding: const EdgeInsets.fromLTRB(
+                    Vv2.gutter, 12, Vv2.gutter, 20),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    IconButton(
-                      icon: const Icon(Icons.arrow_back_ios_new,
-                          color: Colors.white, size: 20),
-                      onPressed: () => c.currentStep.value > 0
-                          ? c.prevStep()
-                          : (c.isSocial.value ? c.cancelSocial() : Get.back()),
+                    Semantics(
+                      button: true,
+                      label: 'Voltar',
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => c.currentStep.value > 0
+                            ? c.prevStep()
+                            : (c.isSocial.value ? c.cancelSocial() : Get.back()),
+                        child: Container(
+                          width: Vv2.tapMin,
+                          height: Vv2.tapMin,
+                          decoration: const BoxDecoration(
+                              color: Vv2.surface, shape: BoxShape.circle),
+                          child: const Center(
+                              child: VvIcon(VvFn.back,
+                                  size: 20, color: Vv2.primary)),
+                        ),
+                      ),
                     ),
-                    const SizedBox(height: 4),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Obx(() => Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Passo ${c.currentStep.value + 1} de ${RegisterController.totalSteps}',
-                                style: TextStyle(
-                                    color: Colors.white.withValues(alpha: 0.7),
-                                    fontSize: 12,
-                                    fontFamily: 'Poppins'),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
+                    const SizedBox(height: 12),
+                    Obx(() => Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Passo ${c.currentStep.value + 1} de ${RegisterController.totalSteps}',
+                              style: Vv2.t(13, 18, 600, color: Vv2.onBrand),
+                            ),
+                            const SizedBox(height: 2),
+                            Semantics(
+                              header: true,
+                              child: Text(
                                 _stepTitle(c.currentStep.value),
-                                style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.bold,
-                                    fontFamily: 'Poppins'),
+                                style: Vv2.t(24, 32, 700, color: Vv2.onBrand),
                               ),
-                              const SizedBox(height: 16),
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(4),
-                                child: LinearProgressIndicator(
-                                  value: (c.currentStep.value + 1) /
-                                      RegisterController.totalSteps,
-                                  backgroundColor:
-                                      Colors.white.withValues(alpha: 0.25),
-                                  valueColor:
-                                      const AlwaysStoppedAnimation<Color>(
-                                          Colors.white),
-                                  minHeight: 5,
-                                ),
+                            ),
+                            const SizedBox(height: 14),
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(4),
+                              child: LinearProgressIndicator(
+                                value: (c.currentStep.value + 1) /
+                                    RegisterController.totalSteps,
+                                backgroundColor:
+                                    Colors.white.withValues(alpha: 0.3),
+                                valueColor:
+                                    const AlwaysStoppedAnimation<Color>(
+                                        Colors.white),
+                                minHeight: 6,
                               ),
-                            ],
-                          )),
-                    ),
+                            ),
+                          ],
+                        )),
                   ],
                 ),
               ),
@@ -90,6 +104,7 @@ class RegisterView extends GetView<RegisterController> {
             }),
           ),
         ],
+      ),
       ),
     );
   }
@@ -149,11 +164,13 @@ class _Step1 extends StatelessWidget {
                 icon: Icons.lock_outline,
                 obscure: c.obscure.value,
                 suffixIcon: IconButton(
+                  tooltip:
+                      c.obscure.value ? 'Mostrar senha' : 'Ocultar senha',
                   icon: Icon(
                     c.obscure.value
                         ? Icons.visibility_off_outlined
                         : Icons.visibility_outlined,
-                    color: AppColors.textLight, size: 20,
+                    color: Vv2.outline, size: 22,
                   ),
                   onPressed: () => c.obscure.toggle(),
                 ),
@@ -183,70 +200,19 @@ class _Step2 extends StatelessWidget {
           Obx(() => Wrap(
                 spacing: 8,
                 runSpacing: 8,
-                children: c.categories.map((cat) {
-                  final sel = c.selectedCategories.contains(cat);
-                  return GestureDetector(
-                    onTap: () => c.toggleCategory(cat),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 150),
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 10),
-                      decoration: BoxDecoration(
-                        color: sel ? AppColors.primary : Colors.white,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: sel
-                              ? AppColors.primary
-                              : const Color(0xFFE5E7EB),
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (sel) ...[
-                            const Icon(Icons.check_circle_rounded,
-                                color: Colors.white, size: 14),
-                            const SizedBox(width: 6),
-                          ],
-                          Text(cat,
-                              style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                  color: sel
-                                      ? Colors.white
-                                      : AppColors.textDark)),
-                        ],
-                      ),
-                    ),
-                  );
-                }).toList(),
+                children: c.categories
+                    .map((cat) => VvSelectChip(
+                          label: cat,
+                          selected: c.selectedCategories.contains(cat),
+                          onTap: () => c.toggleCategory(cat),
+                        ))
+                    .toList(),
               )),
           const SizedBox(height: 8),
           Obx(() => c.selectedCategories.isEmpty
               ? const SizedBox()
-              : Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.06),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(
-                        color: AppColors.primary.withValues(alpha: 0.2)),
-                  ),
-                  child: const Row(
-                    children: [
-                      Icon(Icons.info_outline,
-                          color: AppColors.primary, size: 14),
-                      SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          'Serviços padrão serão pré-carregados no próximo passo.',
-                          style: TextStyle(
-                              fontSize: 12, color: AppColors.primary),
-                        ),
-                      ),
-                    ],
-                  ),
-                )),
+              : const _Note(
+                  'Serviços padrão serão pré-carregados no próximo passo.')),
           const SizedBox(height: 20),
           const _SectionLabel('Espécies atendidas * (selecione uma ou mais)'),
           const SizedBox(height: 10),
@@ -255,32 +221,10 @@ class _Step2 extends StatelessWidget {
                 runSpacing: 8,
                 children: c.allSpecies.map((sp) {
                   final (key, emoji, label) = sp;
-                  final sel = c.selectedSpecies.contains(key);
-                  return GestureDetector(
+                  return VvSelectChip(
+                    label: '$emoji $label',
+                    selected: c.selectedSpecies.contains(key),
                     onTap: () => c.toggleSpecies(key),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 150),
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      decoration: BoxDecoration(
-                        color: sel ? AppColors.primary : Colors.white,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: sel ? AppColors.primary : const Color(0xFFE5E7EB),
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(emoji, style: const TextStyle(fontSize: 16)),
-                          const SizedBox(width: 6),
-                          Text(label,
-                              style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                  color: sel ? Colors.white : AppColors.textDark)),
-                        ],
-                      ),
-                    ),
                   );
                 }).toList(),
               )),
@@ -317,26 +261,19 @@ class _Step3 extends StatelessWidget {
           Obx(() {
             if (c.services.isEmpty) {
               return Container(
+                width: double.infinity,
                 padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF3F4F6),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Center(
-                  child: Text('Nenhum serviço. Adicione abaixo.',
-                      style: TextStyle(
-                          fontSize: 13, color: AppColors.textMedium)),
-                ),
+                decoration: vvCard(),
+                child: Text('Nenhum serviço. Adicione abaixo.',
+                    textAlign: TextAlign.center,
+                    style: Vv2.t(14, 20, 400, color: Vv2.textSecondary)),
               );
             }
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Edite os serviços conforme necessário:',
-                    style: TextStyle(
-                        fontSize: 12,
-                        color: AppColors.textMedium,
-                        fontWeight: FontWeight.w600)),
+                Text('Edite os serviços conforme necessário:',
+                    style: Vv2.t(14, 20, 600, color: Vv2.textSecondary)),
                 const SizedBox(height: 10),
                 ...c.services.asMap().entries.map((e) =>
                     _ServiceEditCard(
@@ -349,13 +286,9 @@ class _Step3 extends StatelessWidget {
           const SizedBox(height: 16),
           Container(
             padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: const Color(0xFFE5E7EB)),
-            ),
+            decoration: vvCard(),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const _SectionLabel('Adicionar serviço personalizado'),
                 const SizedBox(height: 12),
@@ -364,39 +297,39 @@ class _Step3 extends StatelessWidget {
                     hint: 'Ex: Consulta domiciliar',
                     icon: Icons.add_circle_outline),
                 const SizedBox(height: 10),
-                Row(
-                  children: [
-                    Expanded(
-                      flex: 2,
-                      child: _Field(
-                          ctrl: c.servicePriceCtrl,
-                          label: 'Preço (R\$)',
-                          hint: '0',
-                          icon: Icons.attach_money,
-                          keyboard: TextInputType.number),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      flex: 2,
-                      child: Obx(() => _DropdownField(
-                            value: c.serviceUnit.value,
-                            items: RegisterController.units,
-                            onChanged: (v) =>
-                                c.serviceUnit.value = v ?? 'consulta',
-                          )),
-                    ),
-                  ],
-                ),
+                Builder(builder: (context) {
+                  final price = _Field(
+                      ctrl: c.servicePriceCtrl,
+                      label: 'Preço (R\$)',
+                      hint: '0',
+                      icon: Icons.attach_money,
+                      keyboard: TextInputType.number);
+                  final unit = Obx(() => _DropdownField(
+                        value: c.serviceUnit.value,
+                        items: RegisterController.units,
+                        onChanged: (v) =>
+                            c.serviceUnit.value = v ?? 'consulta',
+                      ));
+                  if (MediaQuery.textScalerOf(context).scale(14) > 16.5) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [price, const SizedBox(height: 10), unit],
+                    );
+                  }
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(child: price),
+                      const SizedBox(width: 10),
+                      Expanded(child: unit),
+                    ],
+                  );
+                }),
                 const SizedBox(height: 12),
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton.icon(
-                    onPressed: c.addService,
-                    icon: const Icon(Icons.add, size: 18),
-                    label: const Text('Adicionar'),
-                    style: OutlinedButton.styleFrom(
-                        minimumSize: const Size(0, 44)),
-                  ),
+                OutlinedButton.icon(
+                  onPressed: c.addService,
+                  icon: const Icon(Icons.add, size: 18),
+                  label: const Text('Adicionar'),
                 ),
               ],
             ),
@@ -441,97 +374,54 @@ class _ServiceEditCardState extends State<_ServiceEditCard> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 8),
+      margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
-      ),
-      child: Row(
+      decoration: vvCard(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(
-            width: 34,
-            height: 34,
-            decoration: BoxDecoration(
-              color: AppColors.primary.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: const Icon(Icons.medical_services_outlined,
-                color: AppColors.primary, size: 16),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              children: [
-                TextField(
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
                   controller: _nameCtrl,
                   onChanged: (v) =>
                       widget.controller.updateServiceName(widget.index, v),
-                  style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textDark),
-                  decoration: const InputDecoration(
-                    isDense: true,
-                    contentPadding:
-                        EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                    border: OutlineInputBorder(
-                        borderSide: BorderSide(color: Color(0xFFE5E7EB))),
-                    enabledBorder: OutlineInputBorder(
-                        borderSide: BorderSide(color: Color(0xFFE5E7EB))),
-                  ),
+                  style: Vv2.t(15, 20, 600),
+                  decoration: const InputDecoration(isDense: true),
                 ),
-                const SizedBox(height: 4),
-                Row(
-                  children: [
-                    const Text('R\$ ',
-                        style: TextStyle(
-                            fontSize: 12,
-                            color: AppColors.primary,
-                            fontWeight: FontWeight.w600)),
-                    Expanded(
-                      child: TextField(
-                        controller: _priceCtrl,
-                        onChanged: (v) =>
-                            widget.controller.updateServicePrice(widget.index, v),
-                        keyboardType: TextInputType.number,
-                        style: const TextStyle(
-                            fontSize: 12,
-                            color: AppColors.primary,
-                            fontWeight: FontWeight.w600),
-                        decoration: InputDecoration(
-                          isDense: true,
-                          contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 4),
-                          border: OutlineInputBorder(
-                            borderSide: BorderSide(
-                                color:
-                                    AppColors.primary.withValues(alpha: 0.3)),
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderSide: BorderSide(
-                                color:
-                                    AppColors.primary.withValues(alpha: 0.3)),
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    Text('/ ${widget.service['unit'] ?? 'serviço'}',
-                        style: const TextStyle(
-                            fontSize: 11, color: AppColors.textMedium)),
-                  ],
-                ),
-              ],
-            ),
+              ),
+              const SizedBox(width: 4),
+              IconButton(
+                tooltip: 'Remover serviço',
+                icon: const VvIcon(VvFn.delete,
+                    size: 22, color: Color(0xFF9B2424)),
+                onPressed: () => widget.controller.removeService(widget.index),
+                constraints: const BoxConstraints(
+                    minWidth: Vv2.tapMin, minHeight: Vv2.tapMin),
+              ),
+            ],
           ),
-          IconButton(
-            icon: const Icon(Icons.delete_outline,
-                color: AppColors.error, size: 18),
-            onPressed: () => widget.controller.removeService(widget.index),
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Text('R\$ ', style: Vv2.t(14, 20, 700, color: Vv2.primary)),
+              Expanded(
+                child: TextField(
+                  controller: _priceCtrl,
+                  onChanged: (v) =>
+                      widget.controller.updateServicePrice(widget.index, v),
+                  keyboardType: TextInputType.number,
+                  style: Vv2.t(15, 20, 700, color: Vv2.primary),
+                  decoration: const InputDecoration(isDense: true),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text('/ ${widget.service['unit'] ?? 'serviço'}',
+                    style: Vv2.t(13, 18, 500, color: Vv2.textSecondary)),
+              ),
+            ],
           ),
         ],
       ),
@@ -558,35 +448,13 @@ class _Step4 extends StatelessWidget {
           Obx(() => Wrap(
                 spacing: 8,
                 runSpacing: 8,
-                children: RegisterController.allDays.map((day) {
-                  final sel = c.selectedDays.contains(day);
-                  return GestureDetector(
-                    onTap: () => c.toggleDay(day),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 150),
-                      width: 52,
-                      height: 52,
-                      decoration: BoxDecoration(
-                        color: sel ? AppColors.primary : Colors.white,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: sel
-                              ? AppColors.primary
-                              : const Color(0xFFE5E7EB),
-                        ),
-                      ),
-                      child: Center(
-                        child: Text(day,
-                            style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                color: sel
-                                    ? Colors.white
-                                    : AppColors.textDark)),
-                      ),
-                    ),
-                  );
-                }).toList(),
+                children: RegisterController.allDays
+                    .map((day) => VvSelectChip(
+                          label: day,
+                          selected: c.selectedDays.contains(day),
+                          onTap: () => c.toggleDay(day),
+                        ))
+                    .toList(),
               )),
           const SizedBox(height: 24),
           const _SectionLabel('Horários disponíveis *'),
@@ -597,43 +465,18 @@ class _Step4 extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(label,
-                    style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.textMedium)),
+                    style: Vv2.t(13, 18, 600, color: Vv2.textSecondary)),
                 const SizedBox(height: 8),
                 Obx(() => Wrap(
                       spacing: 8,
                       runSpacing: 8,
-                      children: times.map((t) {
-                        final sel = c.availableTimes.contains(t);
-                        return GestureDetector(
-                          onTap: () => c.toggleTime(t),
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 150),
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 14, vertical: 8),
-                            decoration: BoxDecoration(
-                              color: sel
-                                  ? AppColors.primary
-                                  : Colors.white,
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(
-                                color: sel
-                                    ? AppColors.primary
-                                    : const Color(0xFFE5E7EB),
-                              ),
-                            ),
-                            child: Text(t,
-                                style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w600,
-                                    color: sel
-                                        ? Colors.white
-                                        : AppColors.textDark)),
-                          ),
-                        );
-                      }).toList(),
+                      children: times
+                          .map((t) => VvSelectChip(
+                                label: t,
+                                selected: c.availableTimes.contains(t),
+                                onTap: () => c.toggleTime(t),
+                              ))
+                          .toList(),
                     )),
                 const SizedBox(height: 16),
               ],
@@ -663,26 +506,10 @@ class _Step5 extends StatelessWidget {
           // Chave PIX
           const _SectionLabel('Chave PIX para recebimento *'),
           const SizedBox(height: 6),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: const Color(0xFFE8F5F0),
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: const Color(0xFF00B894).withValues(alpha: 0.4)),
-            ),
-            child: const Row(
-              children: [
-                Icon(Icons.pix_rounded, color: Color(0xFF00B894), size: 16),
-                SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    'O app usará esta chave para repassar seus pagamentos em D+2 após cada consulta concluída.',
-                    style: TextStyle(fontSize: 12, color: Color(0xFF00695C)),
-                  ),
-                ),
-              ],
-            ),
-          ),
+          const _Note(
+              'O app usará esta chave para repassar seus pagamentos em D+2 após cada consulta concluída.',
+              bg: Vv2.successBg,
+              fg: Vv2.successFg),
           const SizedBox(height: 12),
           Obx(() => _DropdownField(
                 value: c.pixKeyType.value,
@@ -716,26 +543,10 @@ class _Step5 extends StatelessWidget {
           // Documentos
           const _SectionLabel('Documentos'),
           const SizedBox(height: 6),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: const Color(0xFFFEF3C7),
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.4)),
-            ),
-            child: const Row(
-              children: [
-                Icon(Icons.info_outline, color: Color(0xFFD97706), size: 16),
-                SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    'Envie os dois documentos abaixo. Sua conta ficará pendente até a análise (até 24h).',
-                    style: TextStyle(fontSize: 12, color: Color(0xFF92400E)),
-                  ),
-                ),
-              ],
-            ),
-          ),
+          const _Note(
+              'Envie os dois documentos abaixo. Sua conta ficará pendente até a análise (até 24h).',
+              bg: Color(0xFFFFF4D8),
+              fg: Color(0xFF704900)),
           const SizedBox(height: 14),
 
           Obx(() => _DocUploadCard(
@@ -756,7 +567,7 @@ class _Step5 extends StatelessWidget {
           const SizedBox(height: 8),
           const Text(
             'Os dois documentos são obrigatórios para criar a conta.',
-            style: TextStyle(fontSize: 12, color: AppColors.textLight),
+            style: TextStyle(fontSize: 13, color: Vv2.textSecondary),
             textAlign: TextAlign.center,
           ),
 
@@ -767,65 +578,50 @@ class _Step5 extends StatelessWidget {
           const _SectionLabel('Termos de Uso'),
           const SizedBox(height: 10),
           Container(
-            height: 220,
+            height: 240,
             padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: const Color(0xFFF9FAFB),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: const Color(0xFFE5E7EB)),
-            ),
-            child: const SingleChildScrollView(
-              child: Text(
-                termsText,
-                style: TextStyle(
-                    fontSize: 12,
-                    color: AppColors.textDark,
-                    height: 1.6),
-              ),
+            decoration: vvCard(),
+            child: SingleChildScrollView(
+              child: Text(termsText, style: Vv2.t(13, 20, 400)),
             ),
           ),
-          const SizedBox(height: 14),
-          Obx(() => GestureDetector(
+          const SizedBox(height: 10),
+          Obx(() => InkWell(
+                borderRadius: BorderRadius.circular(Vv2.rControl),
                 onTap: () => c.termsAccepted.toggle(),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(
-                      width: 24,
-                      height: 24,
-                      child: Checkbox(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: Vv2.tapMin),
+                  child: Row(
+                    children: [
+                      Checkbox(
                         value: c.termsAccepted.value,
                         onChanged: (_) => c.termsAccepted.toggle(),
-                        activeColor: AppColors.primary,
+                        activeColor: Vv2.primary,
                         shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(4)),
                       ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: RichText(
-                        text: TextSpan(
-                          style: const TextStyle(
-                              fontSize: 13,
-                              color: AppColors.textDark,
-                              height: 1.4),
-                          children: [
-                            const TextSpan(text: 'Li e aceito os '),
-                            TextSpan(
-                              text: 'Termos de Uso',
-                              style: const TextStyle(
-                                  color: AppColors.primary,
-                                  fontWeight: FontWeight.w600,
-                                  decoration: TextDecoration.underline),
-                              recognizer: TapGestureRecognizer()
-                                ..onTap = () => c.termsAccepted.toggle(),
-                            ),
-                            const TextSpan(text: ' do VetVem Pro.'),
-                          ],
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: Text.rich(
+                          TextSpan(
+                            style: Vv2.t(14, 20, 500),
+                            children: [
+                              const TextSpan(text: 'Li e aceito os '),
+                              TextSpan(
+                                text: 'Termos de Uso',
+                                style: const TextStyle(
+                                    color: Vv2.primary,
+                                    decoration: TextDecoration.underline),
+                                recognizer: TapGestureRecognizer()
+                                  ..onTap = () => c.termsAccepted.toggle(),
+                              ),
+                              const TextSpan(text: ' do VetVem Pro.'),
+                            ],
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               )),
           ],
@@ -838,31 +634,27 @@ class _Step5 extends StatelessWidget {
 
 void _showDocSourceSheet(
     BuildContext context, RegisterController c, String docType) {
-  showModalBottomSheet(
-    context: context,
-    builder: (sheetCtx) => SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
+  showVvSheet<void>(
+    context,
+    (sheetCtx) {
+      Widget option(String label, VvFn icon, ImageSource source) => VvInfoCard(
+            label: label,
+            leading: VvIcon(icon, size: 24, color: Vv2.primary),
+            onTap: () {
+              Navigator.of(sheetCtx).pop();
+              c.pickDocument(docType, source);
+            },
+          );
+      return VvSheet(
+        title: docType == 'rg'
+            ? 'Identidade (RG ou CNH)'
+            : 'CRMV / Certificação',
         children: [
-          ListTile(
-            leading: const Icon(Icons.camera_alt_outlined),
-            title: const Text('Câmera'),
-            onTap: () {
-              Navigator.of(sheetCtx).pop();
-              c.pickDocument(docType, ImageSource.camera);
-            },
-          ),
-          ListTile(
-            leading: const Icon(Icons.photo_library_outlined),
-            title: const Text('Galeria'),
-            onTap: () {
-              Navigator.of(sheetCtx).pop();
-              c.pickDocument(docType, ImageSource.gallery);
-            },
-          ),
+          option('Câmera', VvFn.camera, ImageSource.camera),
+          option('Galeria', VvFn.gallery, ImageSource.gallery),
         ],
-      ),
-    ),
+      );
+    },
   );
 }
 
@@ -881,72 +673,38 @@ class _DocUploadCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: uploaded ? null : onTap,
-      child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: uploaded
-                ? const Color(0xFF22C55E).withValues(alpha: 0.5)
-                : const Color(0xFFE5E7EB),
-          ),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 42,
-              height: 42,
-              decoration: BoxDecoration(
-                color: uploaded
-                    ? const Color(0xFF22C55E).withValues(alpha: 0.1)
-                    : AppColors.primary.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Icon(
-                uploaded ? Icons.check_circle_rounded : icon,
-                color: uploaded ? const Color(0xFF22C55E) : AppColors.primary,
-                size: 22,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title,
-                      style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.textDark)),
-                  Text(subtitle,
-                      style: const TextStyle(
-                          fontSize: 12, color: AppColors.textMedium)),
-                ],
-              ),
-            ),
-            uploaded
-                ? const Text('Enviado',
-                    style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: Color(0xFF22C55E)))
-                : Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 12, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: AppColors.primary.withValues(alpha: 0.08),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: const Text('Enviar',
-                        style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.primary)),
+    final big = MediaQuery.textScalerOf(context).scale(14) > 16.5;
+    final chip = VvStatusChip(uploaded ? 'Enviado' : 'Enviar',
+        kind: uploaded ? VvStatusKind.success : VvStatusKind.info);
+    return Container(
+      decoration: vvCard(),
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(Vv2.rCard),
+          onTap: uploaded ? null : onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Row(
+              children: [
+                Icon(uploaded ? Icons.check_circle_rounded : icon,
+                    color: uploaded ? Vv2.successFg : Vv2.primary, size: 26),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title, style: Vv2.t(15, 20, 600)),
+                      Text(subtitle,
+                          style: Vv2.t(13, 18, 400, color: Vv2.textSecondary)),
+                      if (big) ...[const SizedBox(height: 8), chip],
+                    ],
                   ),
-          ],
+                ),
+                if (!big) ...[const SizedBox(width: 8), chip],
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -972,38 +730,51 @@ class _StepScaffold extends StatelessWidget {
       children: [
         Expanded(
             child: SingleChildScrollView(
-                padding: const EdgeInsets.all(24), child: child)),
-        Padding(
-          padding: EdgeInsets.fromLTRB(
-              24, 0, 24, 24 + MediaQuery.of(context).viewInsets.bottom),
-          child: submitting == null
-              ? ElevatedButton(onPressed: onNext, child: Text(buttonLabel))
-              : Obx(() => ElevatedButton(
-                    onPressed: submitting!.value ? null : onNext,
-                    child: submitting!.value
-                        ? const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(
-                                strokeWidth: 2, color: Colors.white),
-                          )
-                        : Text(buttonLabel),
-                  )),
+                padding: const EdgeInsets.fromLTRB(
+                    Vv2.gutter, 20, Vv2.gutter, 20),
+                child: child)),
+        SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(Vv2.gutter, 4, Vv2.gutter, 16),
+            child: SizedBox(
+              width: double.infinity,
+              child: submitting == null
+                  ? VvPillButton(label: buttonLabel, onTap: onNext)
+                  : Obx(() => VvPillButton(
+                        label: buttonLabel,
+                        loading: submitting!.value,
+                        onTap: submitting!.value ? null : onNext,
+                      )),
+            ),
+          ),
         ),
       ],
     );
   }
 }
 
+class _Note extends StatelessWidget {
+  final String text;
+  final Color bg, fg;
+  const _Note(this.text,
+      {this.bg = Vv2.primaryContainer, this.fg = Vv2.onPrimaryContainer});
+  @override
+  Widget build(BuildContext context) => Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+            color: bg, borderRadius: BorderRadius.circular(Vv2.rControl)),
+        child: Text(text, style: Vv2.t(13, 19, 500, color: fg)),
+      );
+}
+
 class _SectionLabel extends StatelessWidget {
   final String text;
   const _SectionLabel(this.text);
   @override
-  Widget build(BuildContext context) => Text(text,
-      style: const TextStyle(
-          fontSize: 13,
-          fontWeight: FontWeight.w600,
-          color: AppColors.textMedium));
+  Widget build(BuildContext context) =>
+      Text(text, style: Vv2.t(15, 22, 700));
 }
 
 class _MaskFormatter extends TextInputFormatter {
@@ -1057,21 +828,17 @@ class _Field extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label,
-            style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: AppColors.textMedium)),
+        Text(label, style: Vv2.t(14, 20, 600)),
         const SizedBox(height: 6),
         TextField(
           controller: ctrl,
           keyboardType: keyboard,
           obscureText: obscure,
           inputFormatters: formatters,
+          style: Vv2.t(16, 24, 500),
           decoration: InputDecoration(
             hintText: hint,
-            prefixIcon:
-                Icon(icon, color: AppColors.textLight, size: 20),
+            prefixIcon: Icon(icon, color: Vv2.outline, size: 22),
             suffixIcon: suffixIcon,
           ),
         ),
@@ -1091,16 +858,13 @@ class _MultilineField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label,
-            style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: AppColors.textMedium)),
+        Text(label, style: Vv2.t(14, 20, 600)),
         const SizedBox(height: 6),
         TextField(
             controller: ctrl,
             maxLines: 3,
-            decoration: InputDecoration(hintText: hint)),
+            style: Vv2.t(16, 24, 500),
+            decoration: InputDecoration(hintText: hint, hintMaxLines: 3)),
       ],
     );
   }
@@ -1122,30 +886,28 @@ class _DropdownField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label,
-            style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: AppColors.textMedium)),
+        Text(label, style: Vv2.t(14, 20, 600)),
         const SizedBox(height: 6),
         Container(
+          constraints: const BoxConstraints(minHeight: Vv2.fieldMin),
           decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: const Color(0xFFE5E7EB)),
+            color: Vv2.surface,
+            borderRadius: BorderRadius.circular(Vv2.rControl),
+            border: Border.all(color: Vv2.divider),
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 14),
           child: DropdownButtonHideUnderline(
             child: DropdownButton<String>(
               value: value,
               isExpanded: true,
-              style: const TextStyle(
-                  fontSize: 13,
-                  color: AppColors.textDark,
-                  fontFamily: 'Poppins'),
+              itemHeight: null,
+              style: Vv2.t(15, 20, 500),
               items: items
-                  .map((u) =>
-                      DropdownMenuItem(value: u, child: Text(u)))
+                  .map((u) => DropdownMenuItem(
+                      value: u,
+                      child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          child: Text(u))))
                   .toList(),
               onChanged: onChanged,
             ),

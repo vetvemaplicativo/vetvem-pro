@@ -10,7 +10,11 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import '../../../services/analytics_service.dart';
 import '../../../services/password_reset_service.dart';
-import '../../../theme/app_theme.dart';
+import '../../../theme/vv2/vv2_tokens.dart';
+import '../../../widgets/vv_buttons.dart';
+import '../../../widgets/vv_page.dart';
+import '../../../widgets/vv_sheet.dart';
+import '../../../widgets/vv_snack.dart';
 import '../../terms/terms_view.dart';
 import '../../../services/profile_gate.dart';
 
@@ -66,47 +70,43 @@ class LoginController extends GetxController {
   }
 
   void forgotPassword() {
+    final context = Get.context;
+    if (context == null) return;
     final ctrl = TextEditingController(text: emailCtrl.text.trim());
-    Get.dialog(
-      AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Recuperar senha',
-            style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
+    showVvSheet<void>(
+      context,
+      (ctx) => Theme(
+        data: vvScreenTheme(ctx),
+        child: VvSheet(
+          title: 'Recuperar senha',
+          subtitle:
+              'Informe seu e-mail e enviaremos um link para redefinir sua senha.',
+          actions: [
+            Obx(() => VvPillButton(
+                  label: 'Enviar',
+                  loading: isLoading.value,
+                  onTap: isLoading.value
+                      ? null
+                      : () => _sendResetEmail(ctrl.text.trim()),
+                )),
+            VvPillButton(
+              label: 'Cancelar',
+              kind: VvPillKind.outlined,
+              onTap: () => Navigator.of(ctx).pop(),
+            ),
+          ],
           children: [
-            const Text('Informe seu e-mail e enviaremos um link para redefinir sua senha.',
-                style: TextStyle(fontSize: 14, color: Color(0xFF6B7280))),
-            const SizedBox(height: 16),
-            TextField(
-              controller: ctrl,
-              keyboardType: TextInputType.emailAddress,
-              decoration: InputDecoration(
-                hintText: 'seu@email.com',
-                contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+            Material(
+              type: MaterialType.transparency,
+              child: TextField(
+                controller: ctrl,
+                keyboardType: TextInputType.emailAddress,
+                style: Vv2.t(16, 24, 500),
+                decoration: const InputDecoration(hintText: 'seu@email.com'),
               ),
             ),
           ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Get.back(),
-            child: const Text('Cancelar',
-                style: TextStyle(color: Color(0xFF6B7280))),
-          ),
-          Obx(() => TextButton(
-            onPressed: isLoading.value
-                ? null
-                : () => _sendResetEmail(ctrl.text.trim()),
-            child: isLoading.value
-                ? const SizedBox(width: 18, height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2))
-                : const Text('Enviar',
-                    style: TextStyle(fontWeight: FontWeight.bold)),
-          )),
-        ],
       ),
     );
   }
@@ -123,14 +123,9 @@ class LoginController extends GetxController {
         return;
       }
       Get.back();
-      Get.snackbar('Pronto!', 'Se houver uma conta com este e-mail, enviamos o link. Verifique sua caixa de entrada.',
-          snackPosition: SnackPosition.TOP,
-          backgroundColor: const Color(0xFF22C55E),
-          colorText: Colors.white,
-          margin: const EdgeInsets.all(16),
-          borderRadius: 12,
-          duration: const Duration(seconds: 4),
-          icon: const Icon(Icons.check_circle_outline, color: Colors.white));
+      vvSnack('Pronto!',
+          'Se houver uma conta com este e-mail, enviamos o link. Verifique sua caixa de entrada.',
+          kind: VvSnackKind.success, duration: const Duration(seconds: 4));
     } on FirebaseAuthException catch (e) {
       if (e.code == 'user-not-found') {
         _snackError('Nenhuma conta encontrada com este e-mail.');
@@ -323,61 +318,11 @@ class LoginController extends GetxController {
     }
   }
 
-  void _snackWarn(String message) {
-    Get.snackbar(
-      'Atenção', message,
-      snackPosition: SnackPosition.TOP,
-      backgroundColor: Colors.white,
-      colorText: const Color(0xFF111827),
-      margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-      borderRadius: 14,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      duration: const Duration(seconds: 3),
-      icon: Container(
-        width: 36, height: 36,
-        decoration: BoxDecoration(
-          color: const Color(0xFFF59E0B).withValues(alpha: 0.12),
-          shape: BoxShape.circle,
-        ),
-        child: const Icon(Icons.info_outline_rounded,
-            color: Color(0xFFF59E0B), size: 20),
-      ),
-      boxShadows: [
-        BoxShadow(
-          color: Colors.black.withValues(alpha: 0.08),
-          blurRadius: 16, offset: const Offset(0, 4),
-        ),
-      ],
-    );
-  }
+  void _snackWarn(String message) =>
+      vvSnack('Atenção', message, kind: VvSnackKind.attention);
 
-  void _snackError(String message) {
-    Get.snackbar(
-      'Erro', message,
-      snackPosition: SnackPosition.TOP,
-      backgroundColor: Colors.white,
-      colorText: const Color(0xFF111827),
-      margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-      borderRadius: 14,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      duration: const Duration(seconds: 3),
-      icon: Container(
-        width: 36, height: 36,
-        decoration: BoxDecoration(
-          color: AppColors.error.withValues(alpha: 0.12),
-          shape: BoxShape.circle,
-        ),
-        child: Icon(Icons.error_outline_rounded,
-            color: AppColors.error, size: 20),
-      ),
-      boxShadows: [
-        BoxShadow(
-          color: Colors.black.withValues(alpha: 0.08),
-          blurRadius: 16, offset: const Offset(0, 4),
-        ),
-      ],
-    );
-  }
+  void _snackError(String message) =>
+      vvSnack('Erro', message, kind: VvSnackKind.error);
 
   @override
   void onClose() {
