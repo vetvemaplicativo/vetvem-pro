@@ -146,7 +146,7 @@ class _InicioTab extends GetView<HomeController> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Bom dia,',
+                    Text(_greeting(DateTime.now()),
                         style: Vv2.t(14, 20, 500, color: Colors.white)),
                     // Nome salvo inteiro (pode ser "Dra. Helena", razão social etc.)
                     Obx(() => Text(
@@ -261,6 +261,13 @@ class _SummaryCard extends StatelessWidget {
     );
   }
 }
+
+/// Saudação conforme a hora do aparelho.
+String _greeting(DateTime now) => now.hour >= 5 && now.hour < 12
+    ? 'Bom dia,'
+    : now.hour >= 12 && now.hour < 18
+        ? 'Boa tarde,'
+        : 'Boa noite,';
 
 String _shortDate(String date) {
   // "25/06/2026" → "25/06"
