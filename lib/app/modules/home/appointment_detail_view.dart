@@ -14,6 +14,7 @@ import '../../theme/vv2/vv_icons.dart';
 import '../../widgets/vv_buttons.dart';
 import '../../widgets/vv_chip.dart';
 import '../../widgets/vv_snack.dart';
+import '../../widgets/pet_avatar.dart';
 
 class AppointmentDetailView extends StatefulWidget {
   const AppointmentDetailView({super.key});
@@ -414,11 +415,10 @@ class _AppointmentDetailViewState extends State<AppointmentDetailView> {
                   _SectionCard(
                     child: Row(
                       children: [
-                        _InfoIcon(
-                            appt['petSpecies'] == 'cat'
-                                ? Icons.pets
-                                : Icons.pets,
-                            Vv2.primary),
+                        if (PetAvatar.bytesOf(appt['petPhoto']) != null)
+                          PetAvatar(photo: appt['petPhoto'], size: 56)
+                        else
+                          const _InfoIcon(Icons.pets, Vv2.primary),
                         const SizedBox(width: 12),
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,

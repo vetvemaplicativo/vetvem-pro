@@ -883,6 +883,7 @@ class HomeController extends GetxController {
       'petsJson': jsonEncode(petsList),
       // Quem faz cada serviço (só quando algum serviço vale para menos animais que o pedido todo).
       'serviceAnimalsJson': jsonEncode((d['serviceAnimals'] as List?)?.whereType<Map>().toList() ?? const <Map>[]),
+      'petPhoto': (d['petPhotoBase64'] ?? '').toString(),
       'petBreed': d['petBreed'] ?? '',
       'petSpecies': d['petSpecies'] ?? 'dog',
       'petSex': d['petSex'] ?? '',

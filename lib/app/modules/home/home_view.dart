@@ -23,6 +23,7 @@ import 'profile_extras.dart';
 import 'service_sheet.dart';
 import 'travel_settings_view.dart';
 import 'pending_actions.dart';
+import '../../widgets/pet_avatar.dart';
 
 part 'home_tab_inicio.dart';
 part 'home_notifications.dart';

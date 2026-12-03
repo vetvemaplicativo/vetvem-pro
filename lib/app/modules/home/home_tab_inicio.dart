@@ -318,8 +318,8 @@ class _AppointmentCard extends GetView<HomeController> {
                     children: [
                       Row(
                         children: [
-                          const VvIcon(VvFn.petFallback, size: 20, color: Vv2.primary),
-                          const SizedBox(width: 6),
+                          PetAvatar(photo: appt['petPhoto'], size: 36),
+                          const SizedBox(width: 8),
                           Flexible(
                             child: Text(appt['pet']!, style: Vv2.t(18, 24, 700)),
                           ),

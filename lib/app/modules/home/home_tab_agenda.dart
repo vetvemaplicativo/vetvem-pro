@@ -451,16 +451,7 @@ class _HistoricoContentState extends State<_HistoricoContent> {
                           Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Container(
-                                width: 40,
-                                height: 40,
-                                decoration: const BoxDecoration(
-                                    color: Vv2.primaryContainer,
-                                    shape: BoxShape.circle),
-                                child: const Center(
-                                    child: VvIcon(VvFn.petFallback,
-                                        size: 22, color: Vv2.primary)),
-                              ),
+                              PetAvatar(photo: appt['petPhoto'], size: 44),
                               const SizedBox(width: 12),
                               Expanded(
                                 child: Column(
